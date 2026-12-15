@@ -10,10 +10,10 @@ from build_deployment_probe import SOURCE, STOCK_SHA, digest, validate, write_ma
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'deployment/03_added_code'
 BIAS = 0x80000e00
-HOOK = 0x800737f6
+HOOK = 0x80074eb6
 RESUME = HOOK + 4
-ENTRY = 0x800360e4
-PAD_START, PAD_END = 0x800360e2, 0x800360f0
+ENTRY = 0x8000e420
+PAD_START, PAD_END = 0x8000e420, 0x8000e428
 ORIGINAL = bytes.fromhex('e8680c90')
 
 
@@ -38,8 +38,8 @@ def candidate(stock):
     assert stock[HOOK-BIAS:RESUME-BIAS] == ORIGINAL
     assert stock[PAD_START-BIAS:PAD_END-BIAS] == bytes(PAD_END-PAD_START)
     # The preceding function returns; the next function begins beyond this pad.
-    assert stock[PAD_START-BIAS-4:PAD_START-BIAS] == bytes.fromhex('bde8f081')
-    assert stock[PAD_END-BIAS:PAD_END-BIAS+4] == bytes.fromhex('074b1968')
+    assert stock[PAD_START-BIAS-4:PAD_START-BIAS] == bytes.fromhex('bde8f08f')
+    assert stock[PAD_END-BIAS:PAD_END-BIAS+4] == bytes.fromhex('03282bd8')
     trial = bytearray(stock)
     trial[HOOK-BIAS:RESUME-BIAS] = branch(HOOK, ENTRY)
     # Select the existing full product label and perform the displaced store.

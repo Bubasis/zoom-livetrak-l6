@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The browser patcher's own JavaScript run under Node. patcher/patcher.js
 with the committed release recipe: it rebuilds the published image from the
-stock L6 v1.10 file, refuses any other input, and refuses a damaged recipe
+stock L6 v1.20 file, refuses any other input, and refuses a damaged recipe
 by its output hash. patcher/mixer.js (send to the mixer) against a modelled
 L6 Editor port and card folders (patcher_mixer.mjs), and zip.js on zips of
 the stock file. Not covered: real Web MIDI and folder access. Skipped without
@@ -10,7 +10,7 @@ Node. No device access.
 import json,shutil,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-STOCK=ROOT/'Reference/L6_v1.10_E/L6.BIN'
+STOCK=ROOT/'Reference/L6_v1.20_E/L6.BIN'
 SCRIPT='''
 import { readFileSync } from 'node:fs';
 import { build } from %s;
@@ -48,7 +48,7 @@ def main():
         zips=[]
         for name,method in (('deflated.zip',zipfile.ZIP_DEFLATED),('stored.zip',zipfile.ZIP_STORED)):
             z=Path(tmp)/name;zips.append(str(z))
-            with zipfile.ZipFile(z,'w',method) as f:f.writestr('L6_v1.10_E/readme.txt','x');f.write(STOCK,'L6_v1.10_E/L6.BIN')
+            with zipfile.ZipFile(z,'w',method) as f:f.writestr('L6_v1.20_E/readme.txt','x');f.write(STOCK,'L6_v1.20_E/L6.BIN')
         r=subprocess.run([node,str(Path(__file__).with_name('patcher_mixer.mjs')),*zips],capture_output=True,text=True,timeout=300)
     if r.returncode:sys.exit(r.stdout+r.stderr)
     m=json.loads(r.stdout)

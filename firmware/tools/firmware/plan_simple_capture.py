@@ -20,13 +20,13 @@ TAKE_ELF=ROOT/'src/capture/simple/simple-capture-take.elf'
 HANDOFF_ELF=ROOT/'src/capture/simple/simple-capture-handoff.elf'
 DIAG_ELF=ROOT/'src/capture/simple/simple-capture-diag.elf'
 BUFFER_ELF=ROOT/'src/capture/simple/simple-capture-buffer.elf'
-QUERY_SPEC=dict(site=0x800301f0,original='2de9f047',adapter='health_parser',resume=0x800301f4,
+QUERY_SPEC=dict(site=0x800305c8,original='2de9f047',adapter='health_parser',resume=0x800305cc,
                 replay='push.w {r4-r10,lr}',purpose='read-only status query on the Editor parser')
 RECORDER_SPECS=(
-    dict(site=0x8000b158,original='40f20120',adapter='sc_admit_hook',resume=0x8000b15c,
+    dict(site=0x8000b498,original='40f20120',adapter='sc_admit_hook',resume=0x8000b49c,
          replay='movw r0,#0x201',purpose='stock recorder admitted its seven streams'),
-    dict(site=0x80006918,original='40f6c852',adapter='sc_stop_hook',resume=0x8000691c,
-         replay='movw r2,#0xdc8',purpose='stock stop cursor setter, r0 = final cursor'))
+    dict(site=0x800069a8,original='4df6c852',adapter='sc_stop_hook',resume=0x800069ac,
+         replay='movw r2,#0xddc8',purpose='stock stop cursor setter, r0 = final cursor'))
 LEGACY_RING_FRAMES=223104 # builds before sc_ring_frames (experiments 19-22)
 
 def movw_r1(imm16):
@@ -87,7 +87,7 @@ def interior_branches(stock,patches):
     """Direct branches into any displaced span, over the final patch list."""
     md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS);md.skipdata=True;found=[]
     spans=[(p['site'],p['site']+len(bytes.fromhex(p['patch']))) for p in patches]
-    regions=[(stock[0x200:0xb5ce4],0x80001000),
+    regions=[(stock[0x200:0xb74ec],0x80001000),
              (stock[SCATTER[0]-BIAS:SCATTER[0]-BIAS+SCATTER[2]],SCATTER[1])]
     for code,base in regions:
         for address,size,mnemonic,ops in md.disasm_lite(code,base):

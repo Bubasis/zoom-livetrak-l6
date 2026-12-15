@@ -12,7 +12,7 @@ p.hold_scene(0);assert not p.sent
 check('scene event only after successful recall, not arm/save/empty slot')
 # Native MIDI dispatcher uses the same recall hook; no dependence on old MIDI channel.
 p.profile(1);p.hold_scene(1);p.uc.mem_write(CFG+0x328,b'\x00');p.uc.mem_write(CFG+0x31e,b'\x00');p.sent.clear()
-p.uc.mem_write(MSG+0x200,struct.pack('<I',2)+bytes([192,1]));p.run(0x8002f490,[MSG+0x200]);p.drain()
+p.uc.mem_write(MSG+0x200,struct.pack('<I',2)+bytes([192,1]));p.run(0x8002f868,[MSG+0x200]);p.drain()
 assert p.sent.count(EVENT(1,1))==1 and p.raw(CFG+0x328,1)==b'\x02'
 check('MIDI Program Change sends scene event after restored channel/settings')
 p=SceneProbe();p.sent.clear();p.tap(3);assert p.sent==[EVENT(2,1)]
@@ -22,7 +22,7 @@ p.tap(3);p.sent.clear();p.query(1);assert EVENT(2,0) in p.sent
 p=SceneProbe();p.tap(3);p.sent.clear();p.key(0,1);p.tap(3);p.tap(3);p.key(0,0)
 assert p.sent.count(EVENT(2,0))==1
 check('AUX Mute on/off immediate, no idle duplicates; pad-mode and Reset clears notify')
-p=SceneProbe();p.uc.mem_write(0x80629b60,b'\x00');p.sent.clear();p.tap(3);assert not p.sent
+p=SceneProbe();p.uc.mem_write(0x80516b60,b'\x00');p.sent.clear();p.tap(3);assert not p.sent
 p.hold_scene(0);p.tap_scene(0);p.tap_scene(0);assert not p.sent
 check('notifications suppressed outside Editor session')
 def select(p,op,mask=0):

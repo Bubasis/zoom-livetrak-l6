@@ -88,7 +88,7 @@ async function handle(file) {
     $('install').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     if (e instanceof PatchError && e.kind === 'stock') {
-      $('wrongDetail').textContent = `Details: you dropped ${label}, ${bytes.length.toLocaleString()} bytes, fingerprint ${short(e.detail)}. Zoom's L6 v1.10 has fingerprint ${short(recipe.stock_sha256)}.`;
+      $('wrongDetail').textContent = `Details: you dropped ${label}, ${bytes.length.toLocaleString()} bytes, fingerprint ${short(e.detail)}. Zoom's L6 v1.20 has fingerprint ${short(recipe.stock_sha256)}.`;
       show('wrong');
     } else {
       $('mismatchDetail').textContent = e instanceof PatchError ? `${e.kind}: ${e.detail}` : String(e && e.message || e);

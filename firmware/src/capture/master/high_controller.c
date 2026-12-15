@@ -9,15 +9,15 @@
 #include "scenes.h"
 #include "stock.h"
 #include "../retention.h"
-#define VIEW B8(0x804430d8u)
-#define SESSION B8(0x80629b60u)
-#define KEY ((uint32_t (*)(uint32_t))0x80008479u)
-#define DRAW ((void (*)(uint32_t))0x8003fda9u)
-#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031649u)
-#define LOCK ((uint32_t (*)(uint32_t,uint32_t))0x80076951u)
-#define UNLOCK ((uint32_t (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x800763d9u)
-#define LED_LOCK W(0x80446840u)
-#define LED(n) ((volatile uint8_t *)(0x8062939cu+2u*((n)+12u)))
+#define VIEW B8(0x803300d8u)
+#define SESSION B8(0x80516b60u)
+#define KEY ((uint32_t (*)(uint32_t))0x800085a9u)
+#define DRAW ((void (*)(uint32_t))0x800412f9u)
+#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031b71u)
+#define LOCK ((uint32_t (*)(uint32_t,uint32_t))0x80078011u)
+#define UNLOCK ((uint32_t (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x80077a99u)
+#define LED_LOCK W(0x80333840u)
+#define LED(n) ((volatile uint8_t *)(0x8051639cu+2u*((n)+12u)))
 #define PAGES 9u
 #define KNOBS 54u
 #define STORE ((volatile uint8_t *)(CONFIG+0x391u))
@@ -44,7 +44,7 @@ KEEP uint32_t cp_record_valid(const volatile uint8_t *p) {
     }
     return 1;
 }
-/* Replaces only the stock reserved-byte clear at 0x8002b9d2. It remains a
+/* Replaces only the stock reserved-byte clear at 0x8002bd82. It remains a
  * clear for every unknown/corrupt record. Valid owned bytes survive; the
  * rest of the original1023-byte reserved region is always cleared. */
 KEEP void cp_reserved_clear(uint8_t *p,uint32_t value,uint32_t size) {
@@ -93,7 +93,7 @@ KEEP void cp_ring(uint32_t channel,uint32_t style,uint32_t pattern) {
     uint32_t page=cp_render_page?cp_render_page-1:VIEW;
     if(channel<6 && pc_overlay()){pc_ring_overlay(channel);return;}
     if(channel<6 && page<9 && cp_mode[page] && available()) {
-        style=0;pattern=((const uint8_t*)0x800a1378u)[cp_value[6*page+channel]];
+        style=0;pattern=((const uint8_t*)0x800a2a38u)[cp_value[6*page+channel]];
     }
     cp_ring_original(channel,style,pattern);
 }
@@ -113,8 +113,8 @@ static uint32_t set_mode(uint32_t page,uint32_t mode) {
     return 0;
 }
 static int collision(uint32_t channel,uint32_t cc) {
-    if(channel!=((uint32_t (*)(void))0x80005ed9u)())return 0;
-    for(uint32_t k=0;k<66;k++)if(((uint32_t (*)(uint32_t))0x80005eb9u)(k)==cc)return 1;
+    if(channel!=((uint32_t (*)(void))0x80005f69u)())return 0;
+    for(uint32_t k=0;k<66;k++)if(((uint32_t (*)(uint32_t))0x80005f49u)(k)==cc)return 1;
     return 0;
 }
 /* Schema2. A page reply is30bytes: common header, status,page,mode, then

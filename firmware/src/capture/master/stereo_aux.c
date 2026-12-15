@@ -1,4 +1,4 @@
-/* Stereo AUX send for stock L6 v1.10: AUX 1 carries left and AUX 2 right,
+/* Stereo AUX send for stock L6 v1.20: AUX 1 carries left and AUX 2 right,
  * switchable to the stock two mono sends by holding AUX 1 + AUX 2 for 1.5 s
  * (the hold and its LED confirmation are in panel.c).
  * In stereo:
@@ -27,14 +27,14 @@
 #define PAN(j) ((volatile const float *)(C+0xc0u+8u*(j)))   /* left, right factors */
 
 typedef uint32_t Ramp(volatile float *dst,uint32_t ms,void *state,float target);
-extern Ramp sa_ramp_original;   /* the stock request 0x80010398 (displaced prologue) */
-#define UPDATE ((void (*)(uint32_t,uint32_t,uint32_t))0x80048c79u)   /* coefficient updater */
-#define MONO_PAN ((void (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x8000d631u)
-#define BALANCE ((void (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x8000cb71u)
+extern Ramp sa_ramp_original;   /* the stock request 0x80010748 (displaced prologue) */
+#define UPDATE ((void (*)(uint32_t,uint32_t,uint32_t))0x8004a279u)   /* coefficient updater */
+#define MONO_PAN ((void (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x8000d9e1u)
+#define BALANCE ((void (*)(uint32_t,uint32_t,uint32_t,uint32_t))0x8000ceb1u)
 #define RESET_FLAG (*(volatile uint32_t *)(C+0x1fcu))
-#define RESET1 ((void (*)(uint32_t))0x8000da29u)          /* Editor mixer reset, mode 1 */
-#define RESET2 ((void (*)(uint32_t))0x8000dca9u)          /* mode 2 */
-#define RECOMPUTE ((void (*)(uint32_t))0x8000c649u)       /* stock bulk recompute (scenes, startup) */
+#define RESET1 ((void (*)(uint32_t))0x8000ddd9u)          /* Editor mixer reset, mode 1 */
+#define RESET2 ((void (*)(uint32_t))0x8000e059u)          /* mode 2 */
+#define RECOMPUTE ((void (*)(uint32_t))0x8000c989u)       /* stock bulk recompute (scenes, startup) */
 /* The mode lives in two global settings bytes stock code never uses, checks
  * or puts in scenes (CONFIG+0x30d/0x30e, saved to internal flash with the
  * other globals): stereo only for this exact pair, so anything else, such as
@@ -53,7 +53,7 @@ static int stereo(void) {
     return AUX_MODE[0]==STEREO_A && AUX_MODE[1]==STEREO_B && __atomic_load_n(&mr_state,__ATOMIC_RELAXED);
 }
 
-/* Replaces the entry of the stock gain-ramp request 0x80010398, which every
+/* Replaces the entry of the stock gain-ramp request 0x80010748, which every
  * runtime coefficient change uses (task context only). An AUX 1 request
  * carries G[j]: it becomes a request for each side of the pair. AUX 2
  * requests are dropped; everything else passes through unchanged. */
@@ -74,8 +74,8 @@ KEEP uint32_t sa_ramp(volatile float *dst,uint32_t ms,void *state,float target) 
     sa_ramp_original(&AUX1[j],ms,STATE1(j),target*left);
     return sa_ramp_original(&AUX2[j],ms,STATE2(j),target*right);
 }
-/* Replace the apply veneers of mono pan (0x80002ac0) and stereo balance
- * (0x800028d8), which update only the master rows: also refresh the pair.
+/* Replace the apply veneers of mono pan (0x80002b50) and stereo balance
+ * (0x80002960), which update only the master rows: also refresh the pair.
  * The pair is always ramped: the updater's unramped path stores AUX 1 alone. */
 KEEP void sa_mono_pan(uint32_t lane,uint32_t pan,uint32_t ramp) {
     MONO_PAN(lane,pan,ramp,1);
@@ -89,8 +89,8 @@ KEEP void sa_balance(uint32_t channel,uint32_t pan,uint32_t ramp) {
     UPDATE(lane,1,1);
     UPDATE(lane+1u,1,1);
 }
-/* Replace the veneers of the Editor's mixer reset modes 1 and 2 (0x80002b78,
- * 0x80002b90), whose resets store the gain rows directly, past the filter:
+/* Replace the veneers of the Editor's mixer reset modes 1 and 2 (0x80002c08,
+ * 0x80002c20), whose resets store the gain rows directly, past the filter:
  * do as the veneer did, then let the stock bulk recompute re-issue every gain
  * through it. */
 KEEP void sa_reset1(void) {RESET_FLAG=1;RESET1(0);if(stereo())RECOMPUTE(1);}
@@ -108,7 +108,7 @@ KEEP uint32_t sa_set(uint32_t desired) {
     am_mode_changed();
     RECOMPUTE(1);
     SAVE();
-    if(B8(CONFIG+0x2310u)<9)((void(*)(uint32_t,uint32_t))0x800075d9u)(B8(CONFIG+0x2310u),1);
+    if(B8(CONFIG+0x2310u)<9)((void(*)(uint32_t,uint32_t))0x80007669u)(B8(CONFIG+0x2310u),1);
     sa_toggles++;
     return 0;
 }

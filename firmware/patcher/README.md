@@ -1,6 +1,6 @@
 # Browser patcher
 
-A static page that makes the release `L6.BIN` from Zoom's own L6 v1.10
+A static page that makes the release `L6.BIN` from Zoom's own L6 v1.20
 download, in the browser: no Python, git or compiler, and it works on
 Windows. Nothing is uploaded, and the page contains none of Zoom's firmware.
 Hosted with GitHub Pages from this folder (see `.github/workflows/pages.yml` at the repository root).
@@ -12,7 +12,7 @@ Hosted with GitHub Pages from this folder (see `.github/workflows/pages.yml` at 
   Policy allows only this site's scripts (and Google Fonts for the type).
 - `patcher.js`: the build, a JavaScript copy of `rebuild()` in
   [tools/firmware/recipe.py](../tools/firmware/recipe.py). It refuses any
-  input that is not the stock v1.10 `L6.BIN` (SHA-256 `64f1f36b…`) and any
+  input that is not the stock v1.20 `L6.BIN` (SHA-256 `0517813e…`) and any
   result that is not the release's published image.
 - `mixer.js`: send to the mixer, in Chrome and Edge on a computer. Over USB
   MIDI (Web MIDI, SysEx) it puts the L6 into File Transfer Mode with the same

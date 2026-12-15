@@ -11,19 +11,19 @@ build_master_ref.build=custom.build;plan_master_ref.plan=custom.plan
 import verify_stereo_aux_hooks as h
 from unicorn import UC_HOOK_CODE
 from unicorn import arm_const as A
-N=h.NAMES;P=h.PACK;T=h.PLAN;B=h.B;C=h.C;CFG=0x80440dc8;LED=0x8062939c;MSG=0x21020000;PC_TICK=0x4c365054
+N=h.NAMES;P=h.PACK;T=h.PLAN;B=h.B;C=h.C;CFG=0x8032ddc8;LED=0x8051639c;MSG=0x21020000;PC_TICK=0x4c365054
 class Probe(h.Probe):
  def __init__(self):
   super().__init__(True,stereo=True);self.pot=127;self.keys={};self.events=[];self.saves=[];self.sent=[];self.native_pads=[];self.stops=[]
   for p in T['patches']:self.uc.mem_write(p['site'],bytes.fromhex(p['patch']))
-  for at in [0x80076950,0x800763d8,0x80020690,0x8001e4d8,0x80002890]:h.stub(self,at,1)
-  self.stub(0x80006ab8,lambda u:self.saves.append(1))
-  self.stub(0x80002d08,lambda u:self.stops.append(u.reg_read(A.UC_ARM_REG_R0)))
-  self.stub(0x80002370,lambda u:None);self.stub(0x8003de40,lambda u:None)
-  self.stub(0x800408b0,lambda u:self.native_pads.append(tuple(u.reg_read(reg) for reg in [A.UC_ARM_REG_R0,A.UC_ARM_REG_R1,A.UC_ARM_REG_R2])))
-  self.stub(0x80020ca0,self.post);self.stub(0x80031648,lambda u:self.sent.append(self.raw(u.reg_read(A.UC_ARM_REG_R0),u.reg_read(A.UC_ARM_REG_R1))))
-  self.stub(0x80008478,lambda u:u.reg_write(A.UC_ARM_REG_R0,self.keys.get(u.reg_read(A.UC_ARM_REG_R0),0)))
-  self.put(0x801f9050,10000);self.put(N['mr_main_ready'],1001);self.uc.mem_write(0x80629b60,b'\x02')
+  for at in [0x80078010,0x80077a98,0x80020a40,0x8001e888,0x80002918]:h.stub(self,at,1)
+  self.stub(0x80006b48,lambda u:self.saves.append(1))
+  self.stub(0x80002d98,lambda u:self.stops.append(u.reg_read(A.UC_ARM_REG_R0)))
+  self.stub(0x80002370,lambda u:None);self.stub(0x8003f390,lambda u:None)
+  self.stub(0x80041e00,lambda u:self.native_pads.append(tuple(u.reg_read(reg) for reg in [A.UC_ARM_REG_R0,A.UC_ARM_REG_R1,A.UC_ARM_REG_R2])))
+  self.stub(0x80021050,self.post);self.stub(0x80031b70,lambda u:self.sent.append(self.raw(u.reg_read(A.UC_ARM_REG_R0),u.reg_read(A.UC_ARM_REG_R1))))
+  self.stub(0x800085a8,lambda u:u.reg_write(A.UC_ARM_REG_R0,self.keys.get(u.reg_read(A.UC_ARM_REG_R0),0)))
+  self.put(0x800e6060,10000);self.put(N['mr_main_ready'],1001);self.uc.mem_write(0x80516b60,b'\x02')
   self.run(N['cp_init']);self.uc.mem_write(CFG+0x2310,b'\x00\x00')
   for lane in [0,1,2,4,6,8]:self.uc.mem_write(CFG+21*lane+19,b'\x01\x01')
   for a,v in [(C+0x1e8,1),(C+0x1ec,1),(C+0x1f4,1),(C+0x1f8,1),(C+0x1dc,-1),(C+0x1e0,-1)]:self.floats(a,[v])
@@ -36,14 +36,14 @@ class Probe(h.Probe):
  def post(self,u):self.events.append([u.reg_read(reg) for reg in [A.UC_ARM_REG_R0,A.UC_ARM_REG_R1,A.UC_ARM_REG_R2,A.UC_ARM_REG_R3]]+[self.word(u.reg_read(A.UC_ARM_REG_SP))])
  def main(self,p,dispatch=False):
   self.uc.mem_write(MSG,struct.pack('<5I',*p));self.run(N['mr_main_receive'],[MSG]);out=list(struct.unpack('<5I',self.raw(MSG,20)))
-  if dispatch and out[0]==0:self.run(0x8002c9d8,[MSG])
+  if dispatch and out[0]==0:self.run(0x8002cdb0,[MSG])
   return out
  def drain(self):
   steps=0
   while self.events:
    steps+=1;assert steps<100;self.main(self.events.pop(0),True)
  def tick(self,dt=25):
-  self.put(0x801f9050,self.word(0x801f9050)+dt);self.run(N['pc_poll']);self.drain()
+  self.put(0x800e6060,self.word(0x800e6060)+dt);self.run(N['pc_poll']);self.drain()
  def key(self,i,on):
   self.keys[21+i]=on;out=self.main([0,0 if on else 1,21+i,0,0],True);self.drain();return out
  def tap(self,i):self.key(i,1);self.key(i,0)
@@ -72,12 +72,12 @@ p.main([3,0x4c364354,0,0,0]);assert p.modes()==bytes([1,0,0,0,0,0,0,0,0]) and p.
 p.main([3,0x4c364354,0,0,0]);assert p.flag('pc_saved')==0
 passed('controller suspend restores exact mask; manual page hold starts new mask including clear')
 # House mute affects only AUX gains and maintains mute-state LED distinction.
-p.run(0x80002b08,[100,1]);master=p.f(B+0x6214);native=p.raw(CFG,0x3000)
+p.run(0x80002b98,[100,1]);master=p.f(B+0x6214);native=p.raw(CFG,0x3000)
 for i,lane in enumerate([0,1,2,4,6,8]):p.uc.mem_write(CFG+21*lane,bytes([i%2]))
 p.tap(3);assert p.flag('pc_house')==1 and p.values(B+0x6218,2)==(0,0) and p.f(B+0x6214)==master
 for i in range(6):assert p.led(i)==(16,0 if i%2 else 1)
 assert p.led(47)==(16,1)
-p.run(0x80002b08,[50,1]);p.run(0x8000c648,[1]);p.run(0x80002b58,[0]);assert p.values(B+0x6218,2)==(0,0)
+p.run(0x80002b98,[50,1]);p.run(0x8000c988,[1]);p.run(0x80002be8,[0]);assert p.values(B+0x6218,2)==(0,0)
 for lane in [0,1,2,4,6,8]:p.uc.mem_write(CFG+21*lane,b'\x01')
 p.run(N['pc_refresh']);assert all(p.led(i)==(16,0) for i in range(6)) and p.led(47)==(16,1)
 p.tap(3);assert p.flag('pc_house')==0 and p.values(B+0x6218,2)[0]<0
@@ -112,10 +112,10 @@ p.keys={};p.tick(25)
 for i in range(4):p.key(i,0)
 assert not p.native_pads and p.run(N['sa_mode'])==1 and p.flag('pc_house')==0
 # Native mode restores the original pot curve and removes AUX pot attenuation.
-p.tick(1100);p.run(0x80002b08,[64,1]);native_gain=p.values(0x8008c258+4*(127-64),1)[0]
+p.tick(1100);p.run(0x80002b98,[64,1]);native_gain=p.values(0x8008d918+4*(127-64),1)[0]
 assert p.f(B+0x60b4)==native_gain and p.values(B+0x6218,2)==(-1,-1)
 # Native pad LED requests are remembered under custom indications, restored afterward.
-p=Probe();p.run(0x80007c90,[0,1,13]);p.query(1);p.tick(1100);assert p.led(44)==(13,0),p.led(44)
+p=Probe();p.run(0x80007d20,[0,1,13]);p.query(1);p.tick(1100);assert p.led(44)==(13,0),p.led(44)
 p.query(0);p.tick(1100);assert p.led(44)==(0,0)
 # Mono AUX House Mute must still silence both independent outputs.
 p.run(N['sa_set'],[0]);assert p.run(N['sa_mode'])==0;p.tap(3);assert p.values(B+0x6218,2)==(0,0)

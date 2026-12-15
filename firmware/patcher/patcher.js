@@ -1,4 +1,4 @@
-// Builds a release image from Zoom's own L6 v1.10 L6.BIN and a release
+// Builds a release image from Zoom's own L6 v1.20 L6.BIN and a release
 // recipe (tools/firmware/recipe.py writes recipes; its rebuild() is the
 // reference for build() below). Runs in the browser and in Node; nothing is
 // uploaded. The input must hash to the recipe's stock hash and the result to

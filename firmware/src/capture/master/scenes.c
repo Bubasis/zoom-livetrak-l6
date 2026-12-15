@@ -8,15 +8,15 @@
 #include "pad_controls.h"
 #include "high_controller.h"
 #include "../retention.h"
-#define P 0x804439a0u
+#define P 0x803309a0u
 #define MIX_SIZE 0x306u
 #define SLOT_SIZE 200u
 #define RECORD(i) ((volatile uint8_t*)(CONFIG+0x415u+SLOT_SIZE*(i)))
-#define KEY ((uint32_t(*)(uint32_t))0x80008479u)
-#define DRAW ((void(*)(uint32_t))0x8003fda9u)
-#define LOCK ((uint32_t(*)(uint32_t,uint32_t))0x80076951u)
-#define UNLOCK ((uint32_t(*)(uint32_t,uint32_t,uint32_t,uint32_t))0x800763d9u)
-#define LED(i) ((volatile uint8_t*)(0x8062939cu+2u*(29u+(i))))
+#define KEY ((uint32_t(*)(uint32_t))0x800085a9u)
+#define DRAW ((void(*)(uint32_t))0x800412f9u)
+#define LOCK ((uint32_t(*)(uint32_t,uint32_t))0x80078011u)
+#define UNLOCK ((uint32_t(*)(uint32_t,uint32_t,uint32_t,uint32_t))0x80077a99u)
+#define LED(i) ((volatile uint8_t*)(0x8051639cu+2u*(29u+(i))))
 #define VIEW B8(CONFIG+0x2310u)
 extern uint8_t cp_mode[9],cp_channel[54],cp_cc[54];
 extern uint32_t pc_saved;
@@ -48,7 +48,7 @@ KEEP void sc_led(uint32_t slot,uint32_t mode,uint32_t level){
  if(!LD(&mr_state)){sc_led_original(slot,mode,level);return;}
  if(slot>=3)return;expire();uint32_t l=0,b=0;
  if(valid_slot(slot)){l=slot==W(CONFIG+0x2308u)?16:2;if(sc_armed==slot+1){l=16;b=1;}}
- LOCK(W(0x80446840u),0xffffffffu);LED(slot)[0]=(uint8_t)l;LED(slot)[1]=(uint8_t)b;UNLOCK(W(0x80446840u),0,0,0);
+ LOCK(W(0x80333840u),0xffffffffu);LED(slot)[0]=(uint8_t)l;LED(slot)[1]=(uint8_t)b;UNLOCK(W(0x80333840u),0,0,0);
 }
 KEEP void sc_refresh(void){for(uint32_t i=0;i<3;i++)sc_led(i,0,0);}
 static void capture(uint32_t slot){
@@ -67,14 +67,14 @@ KEEP void sc_save(uint32_t slot){
  if(!LD(&mr_state)){sc_save_original(slot);return;}
  sc_armed=0;capture(slot);sc_save_original(slot);
  /* Physical releases are consumed by this module, not the native latch. */
- B8(0x801f8bf1u+slot)=0;SAVE();sc_refresh();
+ B8(0x800e5bf1u+slot)=0;SAVE();sc_refresh();
 }
 static void apply(const volatile uint8_t*p){
  AUX_MODE[0]=p[12]?165:0;AUX_MODE[1]=p[12]?90:0;
- ((void(*)(uint32_t))0x800065e1u)(p[13]);
- ((void(*)(uint32_t))0x80006591u)(p[14]);
- ((void(*)(uint32_t))0x800065f1u)(p[15]);
- for(uint32_t i=0;i<66;i++)((void(*)(uint32_t,uint32_t))0x800065d1u)(i,p[16+i]);
+ ((void(*)(uint32_t))0x80006671u)(p[13]);
+ ((void(*)(uint32_t))0x80006621u)(p[14]);
+ ((void(*)(uint32_t))0x80006681u)(p[15]);
+ for(uint32_t i=0;i<66;i++)((void(*)(uint32_t,uint32_t))0x80006661u)(i,p[16+i]);
  for(uint32_t i=0;i<54;i++){cp_channel[i]=p[82+i];cp_cc[i]=p[136+i];}
  uint32_t a=half(p+190);for(uint32_t i=0;i<9;i++)cp_mode[i]=(uint8_t)((a>>i)&1u);
  pc_saved=half(p+192);cp_store_assignments();
@@ -86,14 +86,14 @@ KEEP int32_t sc_recall(uint32_t slot){
  if(sc_record_valid(p,slot) && word(p+8)==cp_crc((const volatile uint8_t*)(P+slot*MIX_SIZE),MIX_SIZE))apply(p);
  int32_t result=sc_recall_original(slot);
  /* Neither pad mode nor House Mute is assigned anywhere in this path. */
- am_refresh(1);if(VIEW<9){DRAW(VIEW);((void(*)(uint32_t,uint32_t))0x800075d9u)(VIEW,1);}
+ am_refresh(1);if(VIEW<9){DRAW(VIEW);((void(*)(uint32_t,uint32_t))0x80007669u)(VIEW,1);}
  pc_refresh();SAVE();sc_refresh();if(result>=0)l6_event(1,slot);return result;
 }
 static void erase(uint32_t slot){
  if(!valid_slot(slot))return;
- sc_armed=0;((void(*)(uint32_t))0x80006949u)(W(CONFIG+0x308u)&~(1u<<slot));
+ sc_armed=0;((void(*)(uint32_t))0x800069d9u)(W(CONFIG+0x308u)&~(1u<<slot));
  volatile uint8_t*p=RECORD(slot);for(uint32_t i=0;i<SLOT_SIZE;i++)p[i]=0;
- B8(0x801f8bf1u+slot)=0;SAVE();sc_refresh();
+ B8(0x800e5bf1u+slot)=0;SAVE();sc_refresh();
 }
 KEEP void sc_handle(uint32_t*p){
  if(!LD(&mr_state))return;
@@ -115,7 +115,7 @@ KEEP void sc_handle(uint32_t*p){
     if(sc_armed==slot+1)sc_recall(slot);else{sc_armed=slot+1;sc_arm_time=TICKS;}
    }
   }
-  used&=~bit;erase_press&=~bit;B8(0x801f8bf1u+slot)=0;
+  used&=~bit;erase_press&=~bit;B8(0x800e5bf1u+slot)=0;
  }
  p[0]=3;p[1]=0;sc_refresh();
 }

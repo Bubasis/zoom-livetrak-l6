@@ -10,10 +10,10 @@
 #define B 0x20010a48u
 #define C 0x20016f68u
 #define F(a) (*(volatile float*)(a))
-#define TABLE ((const float*)0x8008c258u)
-#define ORIGINAL_PAD ((void (*)(uint32_t,uint32_t))0x8000d7c1u)
-#define POT ((uint32_t (*)(uint32_t))0x800085e9u)
-#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031649u)
+#define TABLE ((const float*)0x8008d918u)
+#define ORIGINAL_PAD ((void (*)(uint32_t,uint32_t))0x8000db71u)
+#define POT ((uint32_t (*)(uint32_t))0x80008719u)
+#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031b71u)
 extern uint32_t sa_ramp(volatile float*,uint32_t,void*,float);
 KEEP uint32_t am_value;
 /* Same taper as the native SOUND PAD pot, normalized so its full scale is
@@ -28,7 +28,7 @@ static void apply(uint32_t ramp) {
     }
 }
 KEEP void am_reset(uint32_t ramp) {
-    ((void (*)(uint32_t))0x8000d811u)(ramp);
+    ((void (*)(uint32_t))0x8000dbc1u)(ramp);
     apply(ramp);
 }
 KEEP void am_pad(uint32_t value,uint32_t ramp) {
@@ -46,12 +46,12 @@ KEEP void am_refresh(uint32_t ramp){apply(ramp);}
 KEEP uint32_t am_query(const uint8_t *packet) {
     if(*(const uint32_t*)packet!=10)return 0;
     const uint8_t *p=packet+4;
-    if(p[0]!=240 || p[1]!=82 || p[2] || p[3] || p[4]!=111 || p[5]!=12 || p[6]!=1 || p[7]>=127 || p[8] || p[9]!=247 || B8(0x80629b60u)!=2)return 0;
+    if(p[0]!=240 || p[1]!=82 || p[2] || p[3] || p[4]!=111 || p[5]!=12 || p[6]!=1 || p[7]>=127 || p[8] || p[9]!=247 || B8(0x80516b60u)!=2)return 0;
     uint32_t ipsr;__asm__ volatile("mrs %0,ipsr":"=r"(ipsr));if(ipsr)return 0;
     POST(3,AM_QUERY,p[7],0,0);return 1;
 }
 KEEP void am_reply(uint32_t token) {
-    if(token>=127 || B8(0x80629b60u)!=2)return;
+    if(token>=127 || B8(0x80516b60u)!=2)return;
     const uint8_t reply[]={240,82,0,0,110,12,1,(uint8_t)token,(uint8_t)(LD(&mr_state)?0:2),(uint8_t)sa_mode(),(uint8_t)am_value,247};
     SEND(reply,sizeof(reply),2);
 }

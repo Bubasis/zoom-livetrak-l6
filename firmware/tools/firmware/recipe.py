@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release recipes: what turns Zoom's stock L6 v1.10 L6.BIN into a release
+"""Release recipes: what turns Zoom's stock L6 v1.20 L6.BIN into a release
 image, without any of Zoom's bytes. No device access.
 
 A release image differs from stock in four ways (plan_simple_capture.py
@@ -88,7 +88,7 @@ def operations(stock,image,lo,hi):
 
 def make(stock,image,pack,version):
     """The recipe for image, checked by rebuilding it from stock."""
-    if sha(stock)!=STOCK_SHA:raise ValueError('not the stock L6 v1.10 image')
+    if sha(stock)!=STOCK_SHA:raise ValueError('not the stock L6 v1.20 image')
     source,_,length,_=SCATTER;lo=source-BIAS;hi=lo+length
     dsp=stock[lo:hi]
     if pack['packed_dsp']!=image[lo:lo+len(pack['packed_dsp'])]:raise ValueError('span does not start with the packed DSP record')

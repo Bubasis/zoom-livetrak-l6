@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run selected original L6 v1.10 instructions in an isolated ARM emulator.
+"""Run selected original L6 v1.20 instructions in an isolated ARM emulator.
 
 No USB/MIDI access, app modification, firmware patching or flash output. External
 event delivery, filesystem lookups and audio validation are intercepted. This
@@ -16,8 +16,8 @@ from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_AR
 ROOT = Path(__file__).resolve().parents[2]
 (ROOT/'analysis').mkdir(exist_ok=True)
 BIAS = 0x80000e00
-IMAGE = (ROOT/'Reference/L6_v1.10_E/L6.BIN').read_bytes()
-assert hashlib.sha256(IMAGE).hexdigest() == '64f1f36b8383176b5d841911fbf3c16205139a313ee88be906f313b1a98a33fb'
+IMAGE = (ROOT/'Reference/L6_v1.20_E/L6.BIN').read_bytes()
+assert hashlib.sha256(IMAGE).hexdigest() == '0517813eca54f29f6bb70d2010d9b34642c16613bea3e7c8c9e6d73bf1c5ba60'
 REGS = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3]
 INPUT = 0x20020000
 RETURN = 0x20000000
@@ -47,7 +47,7 @@ class Machine:
         self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
         self.uc.mem_map(0x80000000, 0x1000000)
         self.uc.mem_map(0x20000000, 0x40000)
-        self.uc.mem_write(0x80001000, IMAGE[0x200:0xb5ce4])
+        self.uc.mem_write(0x80001000, IMAGE[0x200:0xb74ec])
         self.calls = []
         self.hooks = {}
         self.reached_return = False
@@ -80,9 +80,9 @@ class Machine:
 
     def parse(self, packet, state=2):
         self.uc.mem_write(INPUT, struct.pack('<I', len(packet))+packet)
-        self.uc.mem_write(0x80629b60, bytes([state]))
-        self.hooks[0x80020ca0] = lambda args: self.calls.append(args[:5])
-        self.invoke(0x800301f0, [INPUT])
+        self.uc.mem_write(0x80516b60, bytes([state]))
+        self.hooks[0x80021050] = lambda args: self.calls.append(args[:5])
+        self.invoke(0x800305c8, [INPUT])
         return self.calls
 
 def main():
@@ -90,7 +90,7 @@ def main():
     def record(name, **data):
         results.append({'case': name, 'passed': True, **data})
 
-    for sub, base in [(0, 0x38), (1, 0x3c), (2, 0x40), (3, 0x44)]:
+    for sub, base in [(0, 0x3a), (1, 0x3e), (2, 0x42), (3, 0x46)]:
         for pad in range(4):
             packet = request(sub, pad, 130 if sub == 1 else None)
             actual = Machine().parse(packet)
@@ -106,8 +106,8 @@ def main():
     for raw in raw_cases:
         m = Machine()
         m.uc.mem_write(INPUT, raw + bytes(16))
-        length = m.invoke(0x8006e658, [INPUT, len(raw)])
-        actual = bytes(m.uc.mem_read(0x8062990e, length))
+        length = m.invoke(0x8006fd18, [INPUT, len(raw)])
+        actual = bytes(m.uc.mem_read(0x8051690e, length))
         assert actual == pack7(raw), (raw.hex(), actual.hex(), pack7(raw).hex())
     record('stock_encoder_matches_packing', input_cases=len(raw_cases))
 
@@ -116,7 +116,7 @@ def main():
         packet = assignment(pad,index,name)
         actual = m.parse(packet)
         assert actual == [[2,0,5+pad,index,len(pack7(name.encode('utf-16le')))]], actual
-        decoded = bytes(m.uc.mem_read(0x80629474,len(name.encode('utf-16le'))+2))
+        decoded = bytes(m.uc.mem_read(0x80516474,len(name.encode('utf-16le'))+2))
         assert decoded == name.encode('utf-16le') + b'\0\0'
         record('assignment_decodes_'+name, packet_hex=packet.hex(' '), queued_event=actual[0], decoded_filename=name)
 
@@ -131,16 +131,16 @@ def main():
         m.uc.mem_write(fullpath, 'A:\\SOUND_PAD\\PAD1\\TAKE_A.WAV\0'.encode('utf-16le'))
         assigned = []
         m.hooks.update({
-            0x80034da8: lambda args: 0xff,
-            0x80008e00: lambda args: 0,
-            0x80008e70: lambda args: candidate,
-            0x80008ee8: lambda args: 1,
-            0x80008e88: lambda args: fullpath,
-            0x80009568: lambda args: 0,
+            0x80036308: lambda args: 0xff,
+            0x80008f30: lambda args: 0,
+            0x80008fa0: lambda args: candidate,
+            0x80009018: lambda args: 1,
+            0x80008fb8: lambda args: fullpath,
+            0x80009698: lambda args: 0,
             0x80002440: lambda args: 0,
-            0x80008c68: lambda args: assigned.append(args),
+            0x80008d98: lambda args: assigned.append(args),
         })
-        m.invoke(0x80009ba0, [event[2]-5,event[3],event[4]])
+        m.invoke(0x80009cb0, [event[2]-5,event[3],event[4]])
         assert bool(assigned) == should_assign, (name, assigned)
         if assigned:
             assert assigned[0] == [0,fullpath,0,0,1,1], assigned
@@ -148,12 +148,12 @@ def main():
 
     # Capture replies by intercepting the outgoing queue, not by opening MIDI.
     for address, args, expected in [
-        (0x80030990,[2,130],bytes.fromhex('f0 52 00 00 45 00 02 01 02 f7')),
-        (0x80030778,[1,0,0,0],bytes.fromhex('f0 52 00 00 45 02 01 7f 7f 00 00 f7')),
+        (0x80030db8,[2,130],bytes.fromhex('f0 52 00 00 45 00 02 01 02 f7')),
+        (0x80030ba0,[1,0,0,0],bytes.fromhex('f0 52 00 00 45 02 01 7f 7f 00 00 f7')),
     ]:
         m = Machine()
         sent = []
-        m.hooks[0x80031648] = lambda a: sent.append(bytes(m.uc.mem_read(a[0],a[1])))
+        m.hooks[0x80031b70] = lambda a: sent.append(bytes(m.uc.mem_read(a[0],a[1])))
         m.invoke(address,args)
         assert sent == [expected], sent
         record('reply_'+hex(address), packet_hex=sent[0].hex(' '))

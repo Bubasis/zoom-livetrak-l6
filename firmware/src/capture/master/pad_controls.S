@@ -15,5 +15,5 @@ pc_pad_original:
 .thumb_func
 pc_mute_original:
  push {r4-r6,lr}
- movw r6,#0x6840
+ movw r6,#0x3840
  b.w pc_mute_resume

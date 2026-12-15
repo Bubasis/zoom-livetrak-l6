@@ -21,24 +21,24 @@ from plan_simple_capture import QUERY_SPEC,reuse_packing,interior_branches
 ELF=ROOT/'src/capture/master/master-ref.elf'
 TRIAL_ELF=ROOT/'src/capture/master/master-ref-trial.elf'
 RECORDER_SPECS=(
-    dict(site=0x8000b158,original='40f20120',adapter='mr_admit_hook',resume=0x8000b15c,
+    dict(site=0x8000b498,original='40f20120',adapter='mr_admit_hook',resume=0x8000b49c,
          replay='movw r0,#0x201',purpose='stock recorder admitted its seven streams'),
-    dict(site=0x80006918,original='40f6c852',adapter='mr_stop_hook',resume=0x8000691c,
-         replay='movw r2,#0xdc8',purpose='stock stop cursor setter; RecStop notes the take folder'))
+    dict(site=0x800069a8,original='4df6c852',adapter='mr_stop_hook',resume=0x800069ac,
+         replay='movw r2,#0xddc8',purpose='stock stop cursor setter; RecStop notes the take folder'))
 # Stereo AUX: the gain-ramp request entry (pass-through replays the prologue)
 # and the apply veneers of mono pan and stereo balance (replaced outright).
 STEREO_SPECS=(
-    dict(site=0x80010398,original='10b584b0',adapter='sa_ramp',resume=0x8001039c,
+    dict(site=0x80010748,original='10b584b0',adapter='sa_ramp',resume=0x8001074c,
          replay='push {r4,lr}; sub sp,#16 (in sa_ramp_original)',purpose='stereo AUX: AUX1 requests drive both sides'),
-    dict(site=0x80002ac0,original='01230af0b5bd',adapter='sa_mono_pan',resume=0x80002ac6,
+    dict(site=0x80002b50,original='01230af045bf',adapter='sa_mono_pan',resume=0x80002b56,
          replay='none: veneer replaced',purpose='stereo AUX: mono pan also refreshes the pair'),
-    dict(site=0x800028d8,original='032888bf',adapter='sa_balance',resume=0x800028dc,
+    dict(site=0x80002960,original='032888bf',adapter='sa_balance',resume=0x80002964,
          replay='none: veneer replaced',purpose='stereo AUX: stereo balance also refreshes the pair'),
-    dict(site=0x80002b78,original='46f66871',adapter='sa_reset1',resume=0x80002b7c,
+    dict(site=0x80002c08,original='46f66871',adapter='sa_reset1',resume=0x80002c0c,
          replay='none: veneer replaced',purpose='stereo AUX: Editor mixer reset 1, then the bulk recompute'),
-    dict(site=0x80002b90,original='46f66871',adapter='sa_reset2',resume=0x80002b94,
+    dict(site=0x80002c20,original='46f66871',adapter='sa_reset2',resume=0x80002c24,
          replay='none: veneer replaced',purpose='stereo AUX: Editor mixer reset 2, then the bulk recompute'))
-PLAY_SPEC=dict(site=0x80018316,original='10b50446',adapter='mr_play_hook',resume=0x8001831a,
+PLAY_SPEC=dict(site=0x800186c6,original='10b50446',adapter='mr_play_hook',resume=0x800186ca,
                replay='push {r4,lr}; mov r4,r0',purpose='stock pad start (every trigger, on Main): take history')
 # Linked AUX limiters (builds with AUX_LINK): the two AUX output limiters'
 # per-sample detectors in the copied audio code read the louder of both sides
@@ -46,9 +46,9 @@ PLAY_SPEC=dict(site=0x80018316,original='10b50446',adapter='mr_play_hook',resume
 # vcmp.f32 s0,s16) become movw/movt r0 with the routine's address, blx r0 and
 # a nop; the routine does all three. See docs/research/aux_limiter_link_findings.txt.
 LINK_SPECS=(
-    dict(site=0x20227c6a,original='95ed000a05f0e4fcb4ee480a',adapter='sa_limit_a',resume=0x20227c76,
+    dict(site=0x20227c72,original='95ed000a05f0e4fcb4ee480a',adapter='sa_limit_a',resume=0x20227c7e,
          replay='vldr s0,[r5]; fabsf; vcmp.f32 s0,s16 (in the routine)',purpose='AUX 1 limiter detector: the louder side in stereo'),
-    dict(site=0x20227eee,original='95ed000a05f0a2fbb4ee480a',adapter='sa_limit_b',resume=0x20227efa,
+    dict(site=0x20227ef6,original='95ed000a05f0a2fbb4ee480a',adapter='sa_limit_b',resume=0x20227f02,
          replay='vldr s0,[r5]; fabsf; vcmp.f32 s0,s16 (in the routine)',purpose='AUX 2 limiter detector: the louder side in stereo'))
 
 def mov16(imm16,top=False,rd=0):

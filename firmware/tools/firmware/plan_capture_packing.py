@@ -12,11 +12,11 @@ from capture_jump_patches import ROOT,ELF,BIAS,SCATTER,plan as jump_plan
 from scatter_codec import compress,expand
 
 TABLE_END_LITERAL=0x80001990
-TABLE_END=0x800a695c
-TABLE_LIMIT=0x800a6980
-TABLE_TAIL=0x800a691c
+TABLE_END=0x800a8040
+TABLE_LIMIT=0x800a8080
+TABLE_TAIL=0x800a8000
 DECOMPRESS=0x80001994
-ZERO=0x800794a8
+ZERO=0x8007ab68
 
 def align4(n):return (n+3)&~3
 

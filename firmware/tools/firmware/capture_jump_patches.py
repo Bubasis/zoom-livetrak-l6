@@ -13,12 +13,12 @@ from build_deployment_probe import SOURCE,STOCK_SHA,validate
 ROOT=Path(__file__).resolve().parents[2]
 ELF=ROOT/'src/capture/capture-only-placement.elf'
 BIAS=0x80000e00
-SCATTER=(0x800a9408,0x20220000,0xd6dc,0x80079498)
-SPECS=(dict(site=0x202269f8,adapter='placement_tap_hook',
-            original='46f2202020580028',resume=0x20226a00,
+SCATTER=(0x800aac08,0x20220000,0xd6e4,0x8007ab58)
+SPECS=(dict(site=0x20226a00,adapter='placement_tap_hook',
+            original='46f2202020580028',resume=0x20226a08,
             replay=['movw r0,#0x6220','ldr r0,[r4,r0]','cmp r0,#0']),
-       dict(site=0x2022a776,adapter='placement_commit_hook',
-            original='4bf8010048b0bdec108b',resume=0x2022a780,
+       dict(site=0x2022a77e,adapter='placement_commit_hook',
+            original='4bf8010048b0bdec108b',resume=0x2022a788,
             replay=['str.w r0,[r11,r1]','add sp,#0x120','vpop {d8-d15}']))
 
 def symbols(path=ELF):
@@ -26,7 +26,7 @@ def symbols(path=ELF):
         e=ELFFile(f)
         return {s.name:s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols()}
 
-def make_patch(stock,spec,target,*,code_interval=(0x800b6b00,0x801f5400)):
+def make_patch(stock,spec,target,*,code_interval=(0x800b8300,0x800e2400)):
     """Pure encoding with exact-byte/span checks; no writes or allocation."""
     if not (target&1) or not code_interval[0]<=target<code_interval[1]:
         raise ValueError('target must be Thumb code inside the candidate interval')
@@ -50,9 +50,9 @@ def plan(elf_path=ELF,*,source_reuse=False,dsp=True):
     stock=SOURCE.read_bytes()
     if hashlib.sha256(stock).hexdigest()!=STOCK_SHA:raise ValueError('unsupported stock firmware')
     validate(stock)
-    assert struct.unpack_from('<4I',stock,0x800a691c-BIAS)==SCATTER
+    assert struct.unpack_from('<4I',stock,0x800a8000-BIAS)==SCATTER
     from capture_source_reuse_layout import CODE_INTERVAL,GLOBALS_START,GLOBALS_LIMIT
-    interval=CODE_INTERVAL if source_reuse else (0x800b6b00,0x801f5400)
+    interval=CODE_INTERVAL if source_reuse else (0x800b8300,0x800e2400)
     names=symbols(elf_path)
     patches=[make_patch(stock,s,names[s['adapter']],code_interval=interval) for s in (SPECS if dsp else ())]
     start=names['placement_code_start'];end=names['placement_load_end']

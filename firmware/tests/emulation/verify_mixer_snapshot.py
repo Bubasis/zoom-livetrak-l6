@@ -10,19 +10,19 @@ import build_stereo_only as build
 from verify_stereo_aux import Rig
 from verify_pad_protocol import IMAGE,BIAS
 T=build.plan(ROOT/'src/capture/master/stereo-only.elf');P=T['pack'];N=P['names']
-CONFIG=0x80440dc8;BUFFER=0x21020000;PACKET=BUFFER+256;MAIN=PACKET+256
+CONFIG=0x8032ddc8;BUFFER=0x21020000;PACKET=BUFFER+256;MAIN=PACKET+256
 class Probe(Rig):
  def __init__(self):
   super().__init__();self.events=[];self.sent=[];self.writes=[]
   j=P['jumps'];self.uc.mem_write(j['candidate_code_start'],P['code']);self.uc.mem_write(j['globals_start'],bytes(j['globals_end']-j['globals_start']))
   self.uc.mem_write(CONFIG+0x2310,b'\xff\xff')
-  self.uc.mem_write(0x80629b60,b'\x02')
+  self.uc.mem_write(0x80516b60,b'\x02')
   # Apply DSP and panel operations are fixtures; real Main MIDI dispatch,
   # getters and setters execute and update native RAM settings.
-  for at in [0x80002938,0x80002878,0x80002968,0x80002ac0,0x800028d8,0x80002918,0x80002928,
-             0x80076950,0x800763d8,0x800076b8,0x80007a40,0x80007628,0x8003e700,0x8003eb98,0x8003de40,0x8003e288,
-             0x80002388,0x80002ab8,0x80007e60,0x80020690]:self.stub(at)
-  self.stub(0x80020ca0,self.post);self.stub(0x80031648,self.send)
+  for at in [0x800029c0,0x80002900,0x800029f0,0x80002b50,0x80002960,0x800029a0,0x800029b0,
+             0x80078010,0x80077a98,0x80007748,0x80007ad0,0x800076b8,0x8003fc50,0x800400e8,0x8003f390,0x8003f7d8,
+             0x80002388,0x80002b40,0x80007ef0,0x80020a40]:self.stub(at)
+  self.stub(0x80021050,self.post);self.stub(0x80031b70,self.send)
  def stub(self,at,fn=None):
   def h(u,a,n,x):
    if fn:fn(u)
@@ -46,7 +46,7 @@ p=Probe();expected=[0]*66;checks=0
 for id in range(66):
  vals=[0,1,31,63,64,100,127] if id<54 else [0,63,64,127] if id!=64 else [0,25,26,50,51,76,77,101,102,127]
  for v in vals:
-  try:p.run(0x8003d390,[id,v])
+  try:p.run(0x8003e8e0,[id,v])
   except Exception as exc:raise RuntimeError(('stock MIDI setter',id,v,hex(p.uc.reg_read(A.UC_ARM_REG_PC)))) from exc
   expected[id]=v if id<54 else (0 if v<26 else 26 if v<51 else 51 if v<77 else 77 if v<102 else 102) if id==64 else (127 if v>63 else 0)
   got=p.values66();assert got==expected,(id,v,[(k,a,b) for k,(a,b) in enumerate(zip(got,expected)) if a!=b]);checks+=1
@@ -54,7 +54,7 @@ passed('66 controls match original MIDI dispatch including thresholds and effect
 # randomized full mixer changes followed by a single query.
 rnd=random.Random(24)
 for _ in range(400):
- id=rnd.randrange(66);v=rnd.randrange(128);p.run(0x8003d390,[id,v])
+ id=rnd.randrange(66);v=rnd.randrange(128);p.run(0x8003e8e0,[id,v])
  expected[id]=v if id<54 else (0 if v<26 else 26 if v<51 else 51 if v<77 else 77 if v<102 else 102) if id==64 else (127 if v>63 else 0)
 assert p.values66()==expected
 before=p.raw(CONFIG,0x3000);p.sent.clear();p.events.clear()
@@ -82,11 +82,11 @@ for offset in range(10):
   # kind9/op0 remains a valid existing stereo command, so exclude it.
   if not good:assert p.parse(raw)==0,(offset,value)
 for session in [0,1,3,255]:
- p.uc.mem_write(0x80629b60,bytes([session]));assert p.parse(valid)==0
-p.uc.mem_write(0x80629b60,b'\x02');assert not p.events and not p.sent
+ p.uc.mem_write(0x80516b60,bytes([session]));assert p.parse(valid)==0
+p.uc.mem_write(0x80516b60,b'\x02');assert not p.events and not p.sent
 # Close after enqueue; Main discards without reading/sending.
-assert p.parse(valid)==1;p.uc.mem_write(0x80629b60,b'\x00');p.drain();assert not p.sent
-p.uc.mem_write(0x80629b60,b'\x02')
+assert p.parse(valid)==1;p.uc.mem_write(0x80516b60,b'\x00');p.drain();assert not p.sent
+p.uc.mem_write(0x80516b60,b'\x02')
 passed('malformed requests and disconnected sessions cannot obtain a snapshot')
 # Corrupt stored value produces an error, never a byte with bit7 set.
 p.uc.mem_write(CONFIG+2,b'\xff');assert p.parse(request(31))==1;p.drain()

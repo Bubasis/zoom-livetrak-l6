@@ -8,11 +8,11 @@
 #include "scenes.h"
 #include "stock.h"
 #include "../retention.h"
-#define RECEIVE ((int32_t (*)(uint32_t*))0x80020691u)
-#define DELAY ((void (*)(uint32_t))0x80074159u)
-#define CREATE ((int32_t (*)(void (*)(void*),const char*,uint32_t,void*,uint32_t,uint32_t*))0x80076c61u)
-#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031649u)
-#define SESSION B8(0x80629b60u)
+#define RECEIVE ((int32_t (*)(uint32_t*))0x80020a41u)
+#define DELAY ((void (*)(uint32_t))0x80075819u)
+#define CREATE ((int32_t (*)(void (*)(void*),const char*,uint32_t,void*,uint32_t,uint32_t*))0x80078321u)
+#define SEND ((void (*)(const uint8_t*,uint32_t,uint32_t))0x80031b71u)
+#define SESSION B8(0x80516b60u)
 KEEP MasterRef *mr_state;
 static MasterRef service;
 KEEP uint32_t mr_main_ready,mr_startup_status;

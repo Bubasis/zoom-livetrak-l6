@@ -3,8 +3,9 @@
 Unofficial firmware for the original **Zoom LiveTrak L6** (not the L6max).
 It keeps everything the L6 normally does and adds performance controls:
 custom sound-pad controls, a stereo AUX send, nine MIDI controller pages,
-extended scenes and new Editor-port MIDI messages. Version **1.0.0**, made
-from Zoom's own firmware **v1.10**.
+extended scenes and new Editor-port MIDI messages. Version **2.0.0**, made
+from Zoom's own firmware **v1.20** (Zoom's current release).
+Version 1.0.0 was built on Zoom's v1.10, which Zoom no longer offers.
 
 This is independent work, not affiliated with or endorsed by Zoom. Zoom's
 firmware is not included. You download it from Zoom, and the
@@ -16,11 +17,6 @@ Built on Thade O'Connor's
 provides the firmware patching toolchain, the stereo AUX send and the browser
 patcher. This firmware does not include that project's overdub chain or take
 history features. See [Credits](#licence-and-credits).
-
-> **Note (December 2026):** Zoom has replaced firmware v1.10 with v1.20 on its
-> support page, so v1.10 can no longer be downloaded there. This firmware still
-> needs v1.10; a version built on Zoom's v1.20 is in progress. If you already
-> have Zoom's `L6_v1.10_E.zip`, everything below still works.
 
 ## What it adds
 
@@ -69,17 +65,17 @@ SysEx message, is in the [cheat sheet](docs/cheat-sheet.md).
 
 ## What you need
 
-- A Zoom LiveTrak **L6** (not the L6max) with firmware v1.10, and a microSD
+- A Zoom LiveTrak **L6** (not the L6max) with firmware v1.20, and a microSD
   card that was formatted in the L6.
 - A computer with a web browser. In Chrome or Edge the patcher page can also
   send the file to the mixer for you; in any other browser you copy it to
   the card yourself.
-- Zoom's own v1.10 firmware download (the patcher page links to it).
+- Zoom's own v1.20 firmware download (the patcher page links to it).
 
 ## Install
 
 1. **Make the firmware file.** Open the
-   [patcher page](https://bubasis.github.io/zoom-livetrak-l6/), download Zoom's v1.10 zip
+   [patcher page](https://bubasis.github.io/zoom-livetrak-l6/), download Zoom's v1.20 zip
    from the link there, and drop the zip on the page. It makes `L6.BIN` on
    your computer; nothing is uploaded. In Chrome or Edge the page can then
    send the file to the mixer for you: follow its steps, then skip to
@@ -100,7 +96,7 @@ SysEx message, is in the [cheat sheet](docs/cheat-sheet.md).
    - If the mixer stays dark afterwards, see
      [If the mixer won't start](#if-the-mixer-wont-start-after-an-update).
 
-The firmware still reports itself as version 1.10, so the mixer's version
+The firmware still reports itself as version 1.20, so the mixer's version
 screen can't tell you which firmware is installed.
 
 ## Using it
@@ -140,7 +136,7 @@ lights, and your computer doesn't see it over USB. The mixer is not broken.
 You can fix it from the card.
 
 1. **Put Zoom's own firmware on the card.** Take the card out, put it in a
-   card reader on your computer, and copy the `L6.BIN` from Zoom's own v1.10
+   card reader on your computer, and copy the `L6.BIN` from Zoom's own v1.20
    zip into the card's top folder, replacing the one there. Put the card back
    in the mixer.
 2. **Switch the mixer off completely.** Unplug *both* USB cables and take
@@ -158,7 +154,7 @@ this recovery with a deliberately broken firmware; see its
 ## Building and developing
 
 - **[Build from source](docs/setup.md).** macOS or Linux, Python 3.12 or
-  newer; the build produces `release/1.0.0/L6.BIN` and checks that it matches
+  newer; the build produces `release/2.0.0/L6.BIN` and checks that it matches
   the published image exactly.
 - Source: `src/capture/master/` (the added firmware code, C and Thumb
   assembly), `tools/firmware/` (patch planning, packing and image assembly),

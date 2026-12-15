@@ -1,0 +1,2571 @@
+[
+  {
+    "name": "DTCM initialization base",
+    "kind": "ram",
+    "old": "0x20000000",
+    "new": "0x20000000",
+    "evidence": "7 matching MOVW/MOVT references including 0x8003b172 -> 0x8003c692."
+  },
+  {
+    "name": "DSP output",
+    "kind": "ram",
+    "old": "0x20010648",
+    "new": "0x20010648",
+    "evidence": "6 matching MOVW/MOVT references including 0x800107a0 -> 0x80010b50."
+  },
+  {
+    "name": "DSP mixer B",
+    "kind": "ram",
+    "old": "0x20010a48",
+    "new": "0x20010a48",
+    "evidence": "124 matching MOVW/MOVT references including 0x80002b28 -> 0x80002bb8."
+  },
+  {
+    "name": "DSP coefficients C",
+    "kind": "ram",
+    "old": "0x20016f68",
+    "new": "0x20016f68",
+    "evidence": "38 matching MOVW/MOVT references including 0x80002b60 -> 0x80002bf0."
+  },
+  {
+    "name": "SCATTER",
+    "kind": "ramcode",
+    "old": "0x20220000",
+    "new": "0x20220000",
+    "evidence": "Reset vector at file +0x614, MAIN at +0x200, table end literal at +0xb90 and RAM destination in scatter record 5."
+  },
+  {
+    "name": "DSP mixer",
+    "kind": "dsp",
+    "old": "0x20224b90",
+    "new": "0x20224b98",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "placement_tap_hook",
+    "kind": "dsp",
+    "old": "0x202269f8",
+    "new": "0x20226a00",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x6220 / ldr r0, [r4, r0]"
+  },
+  {
+    "name": "Tap resume",
+    "kind": "dsp",
+    "old": "0x20226a00",
+    "new": "0x20226a08",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. beq.w #0x20226b44 / movw r0, #0x6224"
+  },
+  {
+    "name": "AUX master start",
+    "kind": "dsp",
+    "old": "0x20226ce4",
+    "new": "0x20226cec",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x622c / ldr r0, [r4, r0]"
+  },
+  {
+    "name": "AUX master end",
+    "kind": "dsp",
+    "old": "0x20227136",
+    "new": "0x2022713e",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x63f0 / ldr r1, [r4, r0]"
+  },
+  {
+    "name": "sa_limit_a hook",
+    "kind": "dsp",
+    "old": "0x20227c6a",
+    "new": "0x20227c72",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. vldr s0, [r5] / bl #0x2022d642. Displaced 95ed000a05f0e4fcb4ee480a -> 95ed000a05f0e4fcb4ee480a."
+  },
+  {
+    "name": "sa_limit_a span end",
+    "kind": "dsp",
+    "old": "0x20227c76",
+    "new": "0x20227c7e",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. vmrs apsr_nzcv, fpscr / bgt #0x20227c48"
+  },
+  {
+    "name": "sa_limit_b hook",
+    "kind": "dsp",
+    "old": "0x20227eee",
+    "new": "0x20227ef6",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. vldr s0, [r5] / bl #0x2022d642. Displaced 95ed000a05f0a2fbb4ee480a -> 95ed000a05f0a2fbb4ee480a."
+  },
+  {
+    "name": "sa_limit_b span end",
+    "kind": "dsp",
+    "old": "0x20227efa",
+    "new": "0x20227f02",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. vmrs apsr_nzcv, fpscr / bgt #0x20227ecc"
+  },
+  {
+    "name": "DSP output start",
+    "kind": "dsp",
+    "old": "0x202291a0",
+    "new": "0x202291a8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x35b8 / add.w r2, r6, #0x200"
+  },
+  {
+    "name": "DSP output end",
+    "kind": "dsp",
+    "old": "0x20229538",
+    "new": "0x20229540",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x4104 / movs r2, #0"
+  },
+  {
+    "name": "placement_commit_hook",
+    "kind": "dsp",
+    "old": "0x2022a776",
+    "new": "0x2022a77e",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. str.w r0, [fp, r1] / add sp, #0x120"
+  },
+  {
+    "name": "Commit resume",
+    "kind": "dsp",
+    "old": "0x2022a780",
+    "new": "0x2022a788",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. add sp, #4 / pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}"
+  },
+  {
+    "name": "Emulator SDRAM mapping",
+    "kind": "code",
+    "old": "0x80000000",
+    "new": "0x80000000",
+    "evidence": "Reset vector at file +0x614, MAIN at +0x200, table end literal at +0xb90 and RAM destination in scatter record 5."
+  },
+  {
+    "name": "Load bias",
+    "kind": "code",
+    "old": "0x80000e00",
+    "new": "0x80000e00",
+    "evidence": "Reset vector at file +0x614, MAIN at +0x200, table end literal at +0xb90 and RAM destination in scatter record 5."
+  },
+  {
+    "name": "MAIN load address",
+    "kind": "code",
+    "old": "0x80001000",
+    "new": "0x80001000",
+    "evidence": "Reset vector at file +0x614, MAIN at +0x200, table end literal at +0xb90 and RAM destination in scatter record 5."
+  },
+  {
+    "name": "MAIN reset vector (Thumb)",
+    "kind": "code",
+    "old": "0x80001401",
+    "new": "0x80001401",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. ldr.w sp, [pc, #0xc] / bl #0x80001964"
+  },
+  {
+    "name": "Reserved clear callee",
+    "kind": "code",
+    "old": "0x8000178e",
+    "new": "0x8000178e",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / mov r3, r2"
+  },
+  {
+    "name": "Scatter end pointer",
+    "kind": "code",
+    "old": "0x80001990",
+    "new": "0x80001990",
+    "evidence": "Reset vector at file +0x614, MAIN at +0x200, table end literal at +0xb90 and RAM destination in scatter record 5."
+  },
+  {
+    "name": "Scatter decompressor",
+    "kind": "code",
+    "old": "0x80001994",
+    "new": "0x80001994",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / adds r4, r1, r2"
+  },
+  {
+    "name": "pad_settings_fixture fixture entry 0x80002370",
+    "kind": "code",
+    "old": "0x80002370",
+    "new": "0x80002370",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r1, #1 / beq #0x80002380"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x80002388",
+    "kind": "code",
+    "old": "0x80002388",
+    "new": "0x80002388",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. ldr.w ip, [sp] / str.w ip, [sp]"
+  },
+  {
+    "name": "verify_pad_protocol fixture entry 0x80002440",
+    "kind": "code",
+    "old": "0x80002440",
+    "new": "0x80002440",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x80018540 / movs r0, r0"
+  },
+  {
+    "name": "AUX send level",
+    "kind": "code",
+    "old": "0x80002878",
+    "new": "0x80002900",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "AUX pre/post",
+    "kind": "code",
+    "old": "0x80002890",
+    "new": "0x80002918",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x80002930",
+    "kind": "code",
+    "old": "0x800028a8",
+    "new": "0x80002930",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x80002948",
+    "kind": "code",
+    "old": "0x800028c0",
+    "new": "0x80002948",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "sa_balance hook",
+    "kind": "code",
+    "old": "0x800028d8",
+    "new": "0x80002960",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #3 / it hi. Displaced 032888bf -> 032888bf."
+  },
+  {
+    "name": "sa_balance span end",
+    "kind": "code",
+    "old": "0x800028dc",
+    "new": "0x80002964",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bx lr / movs r3, #2"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x80002978",
+    "kind": "code",
+    "old": "0x800028f0",
+    "new": "0x80002978",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #3 / it hi"
+  },
+  {
+    "name": "Level apply",
+    "kind": "code",
+    "old": "0x80002918",
+    "new": "0x800029a0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r3, #1 / b.w #0x8000d148"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x800029a8",
+    "kind": "code",
+    "old": "0x80002920",
+    "new": "0x800029a8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r3, #0 / b.w #0x8000d148"
+  },
+  {
+    "name": "Mute apply",
+    "kind": "code",
+    "old": "0x80002928",
+    "new": "0x800029b0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r3, #1 / b.w #0x8000d1f0"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x800029c0",
+    "kind": "code",
+    "old": "0x80002938",
+    "new": "0x800029c0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. mov ip, r1 / cmp r1, #1"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x800029f0",
+    "kind": "code",
+    "old": "0x80002968",
+    "new": "0x800029f0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "Mixer fixture veneer",
+    "kind": "code",
+    "old": "0x80002ab8",
+    "new": "0x80002b40",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. b.w #0x8000d7e0 / movs r0, r0 Target 0x8000d4a0 -> 0x8000d7e0 precedes an inserted veneer."
+  },
+  {
+    "name": "sa_mono_pan hook",
+    "kind": "code",
+    "old": "0x80002ac0",
+    "new": "0x80002b50",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. movs r3, #1 / b.w #0x8000d9e0. Displaced 01230af0b5bd -> 01230af045bf."
+  },
+  {
+    "name": "sa_mono_pan span end",
+    "kind": "code",
+    "old": "0x80002ac6",
+    "new": "0x80002b56",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. movs r0, r0 / movs r3, #0"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x80002b58",
+    "kind": "code",
+    "old": "0x80002ac8",
+    "new": "0x80002b58",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. movs r3, #0 / b.w #0x8000d9e0"
+  },
+  {
+    "name": "am_pad hook",
+    "kind": "code",
+    "old": "0x80002b08",
+    "new": "0x80002b98",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x8000db70 / movs r0, r0. Displaced 0af05abe -> 0af0eabf."
+  },
+  {
+    "name": "am_pad span end",
+    "kind": "code",
+    "old": "0x80002b0c",
+    "new": "0x80002b9c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, r0 / movs r0, r0"
+  },
+  {
+    "name": "am_reset hook",
+    "kind": "code",
+    "old": "0x80002b58",
+    "new": "0x80002be8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x8000dbc0 / movs r0, r0. Displaced 0af05abe -> 0af0eabf."
+  },
+  {
+    "name": "am_reset span end",
+    "kind": "code",
+    "old": "0x80002b5c",
+    "new": "0x80002bec",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, r0 / movs r0, r0"
+  },
+  {
+    "name": "sa_reset1 hook",
+    "kind": "code",
+    "old": "0x80002b78",
+    "new": "0x80002c08",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x6f68 / movs r0, #0. Displaced 46f66871 -> 46f66871."
+  },
+  {
+    "name": "sa_reset1 span end",
+    "kind": "code",
+    "old": "0x80002b7c",
+    "new": "0x80002c0c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, #0 / movt r1, #0x2001"
+  },
+  {
+    "name": "sa_reset2 hook",
+    "kind": "code",
+    "old": "0x80002b90",
+    "new": "0x80002c20",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x6f68 / movs r0, #0. Displaced 46f66871 -> 46f66871."
+  },
+  {
+    "name": "sa_reset2 span end",
+    "kind": "code",
+    "old": "0x80002b94",
+    "new": "0x80002c24",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, #0 / movt r1, #0x2001"
+  },
+  {
+    "name": "Pad stop",
+    "kind": "code",
+    "old": "0x80002d08",
+    "new": "0x80002d98",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x80018700 / movs r0, r0"
+  },
+  {
+    "name": "Pad stop (Thumb)",
+    "kind": "code",
+    "old": "0x80002d09",
+    "new": "0x80002d99",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x80018700 / movs r0, r0"
+  },
+  {
+    "name": "Scene save gate",
+    "kind": "code",
+    "old": "0x80005d98",
+    "new": "0x80005e28",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / cmp r0, #2"
+  },
+  {
+    "name": "FX parameter bounds",
+    "kind": "code",
+    "old": "0x80005e20",
+    "new": "0x80005eb0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x800324c8 / movs r0, r0"
+  },
+  {
+    "name": "FX parameter bounds (Thumb)",
+    "kind": "code",
+    "old": "0x80005e21",
+    "new": "0x80005eb1",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x800324c8 / movs r0, r0"
+  },
+  {
+    "name": "MIDI CC getter (Thumb)",
+    "kind": "code",
+    "old": "0x80005eb9",
+    "new": "0x80005f49",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "MIDI channel getter (Thumb)",
+    "kind": "code",
+    "old": "0x80005ed9",
+    "new": "0x80005f69",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0xddc8 / movt r0, #0x8032"
+  },
+  {
+    "name": "AUX pre/post getter",
+    "kind": "code",
+    "old": "0x80005ef8",
+    "new": "0x80005f88",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "AUX pre/post getter (Thumb)",
+    "kind": "code",
+    "old": "0x80005ef9",
+    "new": "0x80005f89",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "AUX send getter",
+    "kind": "code",
+    "old": "0x80005f10",
+    "new": "0x80005fa0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "Channel level getter",
+    "kind": "code",
+    "old": "0x80005f40",
+    "new": "0x80005fd0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "Mute getter",
+    "kind": "code",
+    "old": "0x80005f50",
+    "new": "0x80005fe0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r1, #0x15 / muls r0, r1, r0"
+  },
+  {
+    "name": "FX send getter",
+    "kind": "code",
+    "old": "0x80005f60",
+    "new": "0x80005ff0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "EQ frequency getter",
+    "kind": "code",
+    "old": "0x80005f90",
+    "new": "0x80006020",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "EQ gains getter",
+    "kind": "code",
+    "old": "0x80005fa8",
+    "new": "0x80006038",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movs r3, #0x15"
+  },
+  {
+    "name": "Stereo flag getter",
+    "kind": "code",
+    "old": "0x80005fd0",
+    "new": "0x80006060",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movs r2, #0x15"
+  },
+  {
+    "name": "Compressor getter",
+    "kind": "code",
+    "old": "0x80006018",
+    "new": "0x800060a8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0xddc8 / movt r0, #0x8032"
+  },
+  {
+    "name": "Pan getter",
+    "kind": "code",
+    "old": "0x80006028",
+    "new": "0x800060b8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movs r2, #0x15"
+  },
+  {
+    "name": "FX value getter",
+    "kind": "code",
+    "old": "0x80006098",
+    "new": "0x80006128",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw ip, #0xddc8 / movs r3, #0x26"
+  },
+  {
+    "name": "FX value getter (Thumb)",
+    "kind": "code",
+    "old": "0x80006099",
+    "new": "0x80006129",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw ip, #0xddc8 / movs r3, #0x26"
+  },
+  {
+    "name": "Effect selection getter",
+    "kind": "code",
+    "old": "0x800060b8",
+    "new": "0x80006148",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movs r2, #0x26"
+  },
+  {
+    "name": "Effect selection getter (Thumb)",
+    "kind": "code",
+    "old": "0x800060b9",
+    "new": "0x80006149",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movs r2, #0x26"
+  },
+  {
+    "name": "Auto power setter (Thumb)",
+    "kind": "code",
+    "old": "0x80006519",
+    "new": "0x800065a9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "Battery setter (Thumb)",
+    "kind": "code",
+    "old": "0x80006581",
+    "new": "0x80006611",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "MIDI control setter (Thumb)",
+    "kind": "code",
+    "old": "0x80006591",
+    "new": "0x80006621",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "CC setter (Thumb)",
+    "kind": "code",
+    "old": "0x800065d1",
+    "new": "0x80006661",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movt r2, #0x8032"
+  },
+  {
+    "name": "MIDI channel setter (Thumb)",
+    "kind": "code",
+    "old": "0x800065e1",
+    "new": "0x80006671",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "MIDI output setter (Thumb)",
+    "kind": "code",
+    "old": "0x800065f1",
+    "new": "0x80006681",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "emulator_start_hook",
+    "kind": "code",
+    "old": "0x80006908",
+    "new": "0x80006998",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movw r1, #0x238c"
+  },
+  {
+    "name": "emulator_start_hook",
+    "kind": "code",
+    "old": "0x8000690c",
+    "new": "0x8000699c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x238c / movt r2, #0x8032"
+  },
+  {
+    "name": "Stop cursor setter",
+    "kind": "code",
+    "old": "0x80006918",
+    "new": "0x800069a8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0xddc8 / movw r1, #0x2390"
+  },
+  {
+    "name": "mr_stop_hook",
+    "kind": "code",
+    "old": "0x8000691c",
+    "new": "0x800069ac",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x2390 / movt r2, #0x8032"
+  },
+  {
+    "name": "Recording mode setter (Thumb)",
+    "kind": "code",
+    "old": "0x80006939",
+    "new": "0x800069c9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "Scene mask setter (Thumb)",
+    "kind": "code",
+    "old": "0x80006949",
+    "new": "0x800069d9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0xddc8 / movt r1, #0x8032"
+  },
+  {
+    "name": "SAVE",
+    "kind": "code",
+    "old": "0x80006ab8",
+    "new": "0x80006b48",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / movw r4, #0xddc8"
+  },
+  {
+    "name": "SAVE (Thumb)",
+    "kind": "code",
+    "old": "0x80006ab9",
+    "new": "0x80006b49",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / movw r4, #0xddc8"
+  },
+  {
+    "name": "cp_select hook",
+    "kind": "code",
+    "old": "0x800075d8",
+    "new": "0x80007668",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #8 / it hi. Displaced 082888bf -> 082888bf."
+  },
+  {
+    "name": "SELECT_LED",
+    "kind": "code",
+    "old": "0x800075d9",
+    "new": "0x80007669",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #8 / it hi"
+  },
+  {
+    "name": "cp_select span end",
+    "kind": "code",
+    "old": "0x800075dc",
+    "new": "0x8000766c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bx lr / push {r4, r5, r6, lr}"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x800076b8",
+    "kind": "code",
+    "old": "0x80007628",
+    "new": "0x800076b8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / subs r0, #1"
+  },
+  {
+    "name": "cp_ring hook",
+    "kind": "code",
+    "old": "0x800076b8",
+    "new": "0x80007748",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, lr} / cmp r0, #5. Displaced 2de9f041 -> 2de9f041."
+  },
+  {
+    "name": "cp_ring span end",
+    "kind": "code",
+    "old": "0x800076bc",
+    "new": "0x8000774c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #5 / bhi #0x8000775c"
+  },
+  {
+    "name": "pc_mute_led hook",
+    "kind": "code",
+    "old": "0x80007a40",
+    "new": "0x80007ad0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / movw r6, #0x3840. Displaced 70b546f64006 -> 70b543f64006."
+  },
+  {
+    "name": "pc_mute_led span end",
+    "kind": "code",
+    "old": "0x80007a46",
+    "new": "0x80007ad6",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. mov r5, r1 / movt r6, #0x8033"
+  },
+  {
+    "name": "pc_pad_led hook",
+    "kind": "code",
+    "old": "0x80007c90",
+    "new": "0x80007d20",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4. Displaced f0b581b0 -> f0b581b0."
+  },
+  {
+    "name": "pc_pad_led span end",
+    "kind": "code",
+    "old": "0x80007c94",
+    "new": "0x80007d24",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. subs r1, #1 / mov r5, r0"
+  },
+  {
+    "name": "sc_led hook",
+    "kind": "code",
+    "old": "0x80007d18",
+    "new": "0x80007da8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4. Displaced f0b581b0 -> f0b581b0."
+  },
+  {
+    "name": "sc_led span end",
+    "kind": "code",
+    "old": "0x80007d1c",
+    "new": "0x80007dac",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. subs r1, #1 / mov r5, r0"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x80007ef0",
+    "kind": "code",
+    "old": "0x80007e60",
+    "new": "0x80007ef0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "Read panel key",
+    "kind": "code",
+    "old": "0x80008478",
+    "new": "0x800085a8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #0x22 / bhi #0x800085e0"
+  },
+  {
+    "name": "Read panel key (Thumb)",
+    "kind": "code",
+    "old": "0x80008479",
+    "new": "0x800085a9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #0x22 / bhi #0x800085e0"
+  },
+  {
+    "name": "Read physical pot",
+    "kind": "code",
+    "old": "0x800085e8",
+    "new": "0x80008718",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #2 / bhi #0x80008730"
+  },
+  {
+    "name": "Read physical pot (Thumb)",
+    "kind": "code",
+    "old": "0x800085e9",
+    "new": "0x80008719",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #2 / bhi #0x80008730"
+  },
+  {
+    "name": "Queue pad assignment",
+    "kind": "code",
+    "old": "0x80008c68",
+    "new": "0x80008d98",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0x24"
+  },
+  {
+    "name": "verify_pad_protocol fixture entry 0x80008f30",
+    "kind": "code",
+    "old": "0x80008e00",
+    "new": "0x80008f30",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / movw r2, #0x8095"
+  },
+  {
+    "name": "Catalog filename",
+    "kind": "code",
+    "old": "0x80008e70",
+    "new": "0x80008fa0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0x8095 / muls r0, r2, r0"
+  },
+  {
+    "name": "Catalog full path",
+    "kind": "code",
+    "old": "0x80008e88",
+    "new": "0x80008fb8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r2, #0x8095 / muls r0, r2, r0"
+  },
+  {
+    "name": "verify_pad_protocol fixture entry 0x80009018",
+    "kind": "code",
+    "old": "0x80008ee8",
+    "new": "0x80009018",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x8095 / muls r0, r1, r0"
+  },
+  {
+    "name": "Audio validation fixture",
+    "kind": "code",
+    "old": "0x80009568",
+    "new": "0x80009698",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #0x24"
+  },
+  {
+    "name": "Native recorder transition 0x80009b70",
+    "kind": "code",
+    "old": "0x80009a40",
+    "new": "0x80009b70",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / mov r4, r0"
+  },
+  {
+    "name": "Native recorder transition 0x80009c48",
+    "kind": "code",
+    "old": "0x80009b18",
+    "new": "0x80009c48",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / movs r0, #0x41"
+  },
+  {
+    "name": "Pad assignment comparison",
+    "kind": "code",
+    "old": "0x80009ba0",
+    "new": "0x80009cb0",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "verify_scenes fixture entry 0x8000a8d8",
+    "kind": "code",
+    "old": "0x8000a5f0",
+    "new": "0x8000a8d8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / movs r0, #0"
+  },
+  {
+    "name": "verify_scenes fixture entry 0x8000aab0",
+    "kind": "code",
+    "old": "0x8000a7c8",
+    "new": "0x8000aab0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / bl #0x800305a8"
+  },
+  {
+    "name": "Recorder admission",
+    "kind": "code",
+    "old": "0x8000b158",
+    "new": "0x8000b498",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x201 / strh.w r0, [r6, #0xb]"
+  },
+  {
+    "name": "mr_admit_hook",
+    "kind": "code",
+    "old": "0x8000b15c",
+    "new": "0x8000b49c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. strh.w r0, [r6, #0xb] / add sp, #0x24"
+  },
+  {
+    "name": "emulator_recorder_drained_hook",
+    "kind": "code",
+    "old": "0x8000b78c",
+    "new": "0x8000bacc",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, #0 / bl #0x800393b8"
+  },
+  {
+    "name": "emulator_recorder_drained_hook",
+    "kind": "code",
+    "old": "0x8000b792",
+    "new": "0x8000bad2",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cbz r0, #0x8000baec / mov r5, r0"
+  },
+  {
+    "name": "Recorder drained LR",
+    "kind": "code",
+    "old": "0x8000b793",
+    "new": "0x8000bad3",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cbz r0, #0x8000baec / mov r5, r0"
+  },
+  {
+    "name": "Native recorder transition 0x8000c560",
+    "kind": "code",
+    "old": "0x8000c220",
+    "new": "0x8000c560",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "Native recorder transition 0x8000c5c8",
+    "kind": "code",
+    "old": "0x8000c288",
+    "new": "0x8000c5c8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / mov r4, r0"
+  },
+  {
+    "name": "Native recorder transition 0x8000c618",
+    "kind": "code",
+    "old": "0x8000c2d8",
+    "new": "0x8000c618",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, lr} / mov r4, r0"
+  },
+  {
+    "name": "Bulk coefficient recompute",
+    "kind": "code",
+    "old": "0x8000c648",
+    "new": "0x8000c988",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Bulk coefficient recompute (Thumb)",
+    "kind": "code",
+    "old": "0x8000c649",
+    "new": "0x8000c989",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Stereo balance",
+    "kind": "code",
+    "old": "0x8000cb70",
+    "new": "0x8000ceb0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Stereo balance (Thumb)",
+    "kind": "code",
+    "old": "0x8000cb71",
+    "new": "0x8000ceb1",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Mono pan",
+    "kind": "code",
+    "old": "0x8000d630",
+    "new": "0x8000d9e0",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / vpush {d8}"
+  },
+  {
+    "name": "Mono pan (Thumb)",
+    "kind": "code",
+    "old": "0x8000d631",
+    "new": "0x8000d9e1",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / vpush {d8}"
+  },
+  {
+    "name": "Native pad gain (Thumb)",
+    "kind": "code",
+    "old": "0x8000d7c1",
+    "new": "0x8000db71",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #0x7f / movw r2, #0xd918"
+  },
+  {
+    "name": "Full reset",
+    "kind": "code",
+    "old": "0x8000d810",
+    "new": "0x8000dbc0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Full reset (Thumb)",
+    "kind": "code",
+    "old": "0x8000d811",
+    "new": "0x8000dbc1",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Mixer reset 1 (Thumb)",
+    "kind": "code",
+    "old": "0x8000da29",
+    "new": "0x8000ddd9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Mixer reset 2 (Thumb)",
+    "kind": "code",
+    "old": "0x8000dca9",
+    "new": "0x8000e059",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Ramp retirement",
+    "kind": "code",
+    "old": "0x80010150",
+    "new": "0x80010500",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / movw r0, #0xda0c"
+  },
+  {
+    "name": "Ramp task boundary",
+    "kind": "code",
+    "old": "0x80010248",
+    "new": "0x800105f8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, #1 / bl #0x80075818"
+  },
+  {
+    "name": "Ramp task start",
+    "kind": "code",
+    "old": "0x8001024e",
+    "new": "0x800105fe",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. mov.w sb, #0 / mla fp, sb, r7, r6"
+  },
+  {
+    "name": "Ramp task receive",
+    "kind": "code",
+    "old": "0x8001026c",
+    "new": "0x8001061c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x800498d0 / cmp r0, #0"
+  },
+  {
+    "name": "Ramp receive return",
+    "kind": "code",
+    "old": "0x80010270",
+    "new": "0x80010620",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #0 / bne #0x800106c8"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x8001062c",
+    "kind": "code",
+    "old": "0x8001027c",
+    "new": "0x8001062c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x8001ae50 / ldr r0, [sp, #0xc]"
+  },
+  {
+    "name": "verify_stereo_aux_hooks fixture entry 0x80010646",
+    "kind": "code",
+    "old": "0x80010296",
+    "new": "0x80010646",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x8001ae68 / ldr r1, [sp]"
+  },
+  {
+    "name": "Ramp rate read",
+    "kind": "code",
+    "old": "0x800102b4",
+    "new": "0x80010664",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. ldr r2, [r2] / muls r2, r3, r2"
+  },
+  {
+    "name": "sa_ramp hook",
+    "kind": "code",
+    "old": "0x80010398",
+    "new": "0x80010748",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / sub sp, #0x10. Displaced 10b584b0 -> 10b584b0."
+  },
+  {
+    "name": "sa_ramp span end",
+    "kind": "code",
+    "old": "0x8001039c",
+    "new": "0x8001074c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r4, #0x3874 / str r0, [sp]"
+  },
+  {
+    "name": "Ramp resume (Thumb)",
+    "kind": "code",
+    "old": "0x8001039d",
+    "new": "0x8001074d",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r4, #0x3874 / str r0, [sp]"
+  },
+  {
+    "name": "Ramp epilogue",
+    "kind": "code",
+    "old": "0x800103d4",
+    "new": "0x80010784",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. add sp, #0x10 / pop {r4, pc}"
+  },
+  {
+    "name": "emulator_audio_outer_hook",
+    "kind": "code",
+    "old": "0x8001078a",
+    "new": "0x80010b3a",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cbz r0, #0x80010b3e / blx r0"
+  },
+  {
+    "name": "emulator_audio_outer_hook",
+    "kind": "code",
+    "old": "0x8001078e",
+    "new": "0x80010b3e",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80010500 / movw r0, #0x80b4"
+  },
+  {
+    "name": "Audio callback LR",
+    "kind": "code",
+    "old": "0x8001078f",
+    "new": "0x80010b3f",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80010500 / movw r0, #0x80b4"
+  },
+  {
+    "name": "emulator_audio_return_hook",
+    "kind": "code",
+    "old": "0x80010792",
+    "new": "0x80010b42",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x80b4 / movs r1, #0x40"
+  },
+  {
+    "name": "Audio retire LR",
+    "kind": "code",
+    "old": "0x80010793",
+    "new": "0x80010b43",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x80b4 / movs r1, #0x40"
+  },
+  {
+    "name": "DSP output processing start",
+    "kind": "code",
+    "old": "0x800107a0",
+    "new": "0x80010b50",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x648 / movs r0, #0"
+  },
+  {
+    "name": "DSP output processing end",
+    "kind": "code",
+    "old": "0x80010872",
+    "new": "0x80010c22",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x3930 / movs r1, #0"
+  },
+  {
+    "name": "SIZE_SITE",
+    "kind": "code",
+    "old": "0x800121ce",
+    "new": "0x8001257e",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x6500 / movt r1, #4"
+  },
+  {
+    "name": "Native pad start",
+    "kind": "code",
+    "old": "0x80018316",
+    "new": "0x800186c6",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / mov r4, r0"
+  },
+  {
+    "name": "mr_play_hook",
+    "kind": "code",
+    "old": "0x8001831a",
+    "new": "0x800186ca",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x8001ae50 / rsb r0, r4, r4, lsl #4"
+  },
+  {
+    "name": "pad_settings_fixture fixture entry 0x8001e888",
+    "kind": "code",
+    "old": "0x8001e4d8",
+    "new": "0x8001e888",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bx lr / movs r0, r0"
+  },
+  {
+    "name": "Panel long-press timer",
+    "kind": "code",
+    "old": "0x8001fb80",
+    "new": "0x8001ff30",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. ldrd r1, r0, [r0, #4] / cmp r1, #1"
+  },
+  {
+    "name": "Main receive",
+    "kind": "code",
+    "old": "0x80020690",
+    "new": "0x80020a40",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0x14"
+  },
+  {
+    "name": "Main receive (Thumb)",
+    "kind": "code",
+    "old": "0x80020691",
+    "new": "0x80020a41",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0x14"
+  },
+  {
+    "name": "POST",
+    "kind": "code",
+    "old": "0x80020ca0",
+    "new": "0x80021050",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #0x18"
+  },
+  {
+    "name": "POST (Thumb)",
+    "kind": "code",
+    "old": "0x80020ca1",
+    "new": "0x80021051",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / sub sp, #0x18"
+  },
+  {
+    "name": "verify_scenes fixture entry 0x80021230",
+    "kind": "code",
+    "old": "0x80020e80",
+    "new": "0x80021230",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / movw r6, #0x3870"
+  },
+  {
+    "name": "Persistent settings sanitizer",
+    "kind": "code",
+    "old": "0x8002b6f0",
+    "new": "0x8002baa0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "cp_reserved_clear hook",
+    "kind": "code",
+    "old": "0x8002b9d2",
+    "new": "0x8002bd82",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x8000178e / movw r0, #0x13a8. Displaced d5f7dcfe -> d5f704fd."
+  },
+  {
+    "name": "cp_reserved_clear span end",
+    "kind": "code",
+    "old": "0x8002b9d6",
+    "new": "0x8002bd86",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x13a8 / movs r1, #0"
+  },
+  {
+    "name": "Load global settings",
+    "kind": "code",
+    "old": "0x8002bb98",
+    "new": "0x8002bf48",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x9a0 / mov.w r2, #0x488"
+  },
+  {
+    "name": "Save global settings",
+    "kind": "code",
+    "old": "0x8002bde8",
+    "new": "0x8002c198",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r1, #0x9a0 / mov r3, r0"
+  },
+  {
+    "name": "mr_main_receive hook 1",
+    "kind": "code",
+    "old": "0x8002c258",
+    "new": "0x8002c608",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80020a40 / mov r0, r5. Displaced f4f71afa -> f4f71afa."
+  },
+  {
+    "name": "mr_main_receive hook 2",
+    "kind": "code",
+    "old": "0x8002c39c",
+    "new": "0x8002c74c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80020a40 / ldr r0, [sp, #4]. Displaced f4f778f9 -> f4f778f9."
+  },
+  {
+    "name": "mr_main_receive hook 3",
+    "kind": "code",
+    "old": "0x8002c3d4",
+    "new": "0x8002c784",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80020a40 / ldr r0, [sp, #4]. Displaced f4f75cf9 -> f4f75cf9."
+  },
+  {
+    "name": "mr_main_receive hook 4",
+    "kind": "code",
+    "old": "0x8002c408",
+    "new": "0x8002c7b8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80020a40 / ldr r0, [sp, #4]. Displaced f4f742f9 -> f4f742f9."
+  },
+  {
+    "name": "mr_main_receive hook 5",
+    "kind": "code",
+    "old": "0x8002c440",
+    "new": "0x8002c7f0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80020a40 / ldr r0, [sp, #4]. Displaced f4f726f9 -> f4f726f9."
+  },
+  {
+    "name": "Main category 2 dispatch",
+    "kind": "code",
+    "old": "0x8002c510",
+    "new": "0x8002c8c0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / sub sp, #8"
+  },
+  {
+    "name": "Main panel dispatch",
+    "kind": "code",
+    "old": "0x8002c9d8",
+    "new": "0x8002cdb0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #0x14"
+  },
+  {
+    "name": "cp_midi_hook",
+    "kind": "code",
+    "old": "0x8002f490",
+    "new": "0x8002f868",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4. Displaced f0b581b0 -> f0b581b0."
+  },
+  {
+    "name": "cp_midi_hook span end",
+    "kind": "code",
+    "old": "0x8002f494",
+    "new": "0x8002f86c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. ldrb r6, [r0, #4] / ldrb r4, [r0, #5]"
+  },
+  {
+    "name": "health_parser hook",
+    "kind": "code",
+    "old": "0x800301f0",
+    "new": "0x800305c8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, lr} / sub sp, #0x18. Displaced 2de9f047 -> 2de9f047."
+  },
+  {
+    "name": "health_parser span end",
+    "kind": "code",
+    "old": "0x800301f4",
+    "new": "0x800305cc",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. sub sp, #0x18 / ldrb r1, [r0, #4]"
+  },
+  {
+    "name": "Filename reply",
+    "kind": "code",
+    "old": "0x80030778",
+    "new": "0x80030ba0",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / mov r4, r0"
+  },
+  {
+    "name": "Pad count reply",
+    "kind": "code",
+    "old": "0x80030990",
+    "new": "0x80030db8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r3, #0x66bb / movw r2, #0x52f0"
+  },
+  {
+    "name": "MIDI send",
+    "kind": "code",
+    "old": "0x80031648",
+    "new": "0x80031b70",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, lr} / sub sp, #4"
+  },
+  {
+    "name": "MIDI send (Thumb)",
+    "kind": "code",
+    "old": "0x80031649",
+    "new": "0x80031b71",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, lr} / sub sp, #4"
+  },
+  {
+    "name": "Mixer initializer",
+    "kind": "code",
+    "old": "0x80031fc0",
+    "new": "0x800324e8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / movs r1, #0"
+  },
+  {
+    "name": "Mixer initializer (Thumb)",
+    "kind": "code",
+    "old": "0x80031fc1",
+    "new": "0x800324e9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / movs r1, #0"
+  },
+  {
+    "name": "ct_stop_request",
+    "kind": "code",
+    "old": "0x80034d18",
+    "new": "0x80036278",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / sub sp, #0x20"
+  },
+  {
+    "name": "ct_stop_request",
+    "kind": "code",
+    "old": "0x80034d1c",
+    "new": "0x8003627c",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r5, #0x3890 / mov.w r1, #-1"
+  },
+  {
+    "name": "Active pad getter",
+    "kind": "code",
+    "old": "0x80034da8",
+    "new": "0x80036308",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r0, #0x2f00 / movt r0, #0x800e"
+  },
+  {
+    "name": "Play request",
+    "kind": "code",
+    "old": "0x80034e58",
+    "new": "0x800363e8",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "ct_play_request",
+    "kind": "code",
+    "old": "0x80034e5c",
+    "new": "0x800363ee",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "Record request",
+    "kind": "code",
+    "old": "0x80034f40",
+    "new": "0x80036488",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "ct_record_request",
+    "kind": "code",
+    "old": "0x80034f44",
+    "new": "0x8003648c",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "Record reject",
+    "kind": "code",
+    "old": "0x80034fc0",
+    "new": "0x800364ee",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "emulator_reject_hook",
+    "kind": "code",
+    "old": "0x80034fc6",
+    "new": "0x800364f4",
+    "evidence": "Request checks now call 0x80008508, push r7 instead of r6. Reject still returns via movs r0,6 / pop / b.w. Offline only."
+  },
+  {
+    "name": "ct_stop_argument",
+    "kind": "code",
+    "old": "0x80035038",
+    "new": "0x80036560",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / sub sp, #0x20"
+  },
+  {
+    "name": "ct_stop_argument",
+    "kind": "code",
+    "old": "0x8003503c",
+    "new": "0x80036564",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. movw r6, #0x3890 / mov r4, r0"
+  },
+  {
+    "name": "ct_stop_other",
+    "kind": "code",
+    "old": "0x800350d8",
+    "new": "0x80036600",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / sub sp, #0x20"
+  },
+  {
+    "name": "ct_stop_other",
+    "kind": "code",
+    "old": "0x800350dc",
+    "new": "0x80036604",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movw r5, #0x3890 / mov.w r1, #-1"
+  },
+  {
+    "name": "Diagnostic pad start",
+    "kind": "code",
+    "old": "0x800360e2",
+    "new": "0x8000e420",
+    "evidence": "Diagnostic only. Original gap shrank to six bytes. Eight zero bytes after pop.w {...,pc}, before cmp r0,3."
+  },
+  {
+    "name": "Diagnostic entry",
+    "kind": "code",
+    "old": "0x800360e4",
+    "new": "0x8000e420",
+    "evidence": "Diagnostic only. Original gap shrank to six bytes. Eight zero bytes after pop.w {...,pc}, before cmp r0,3."
+  },
+  {
+    "name": "Diagnostic pad end",
+    "kind": "code",
+    "old": "0x800360f0",
+    "new": "0x8000e428",
+    "evidence": "Diagnostic only. Original gap shrank to six bytes. Eight zero bytes after pop.w {...,pc}, before cmp r0,3."
+  },
+  {
+    "name": "Recorder drained callee",
+    "kind": "code",
+    "old": "0x80037e98",
+    "new": "0x800393b8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #0xb / bhi #0x800393d8"
+  },
+  {
+    "name": "Panel parser",
+    "kind": "code",
+    "old": "0x800393d0",
+    "new": "0x8003a8f0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / sub sp, #0x18"
+  },
+  {
+    "name": "Audio reapply",
+    "kind": "code",
+    "old": "0x8003c0b0",
+    "new": "0x8003d600",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "Audio reapply (Thumb)",
+    "kind": "code",
+    "old": "0x8003c0b1",
+    "new": "0x8003d601",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "sc_recall hook",
+    "kind": "code",
+    "old": "0x8003d288",
+    "new": "0x8003e7d8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / mov r4, r0. Displaced b0b50446 -> b0b50446."
+  },
+  {
+    "name": "sc_recall span end",
+    "kind": "code",
+    "old": "0x8003d28c",
+    "new": "0x8003e7dc",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80006230 / lsrs r0, r4"
+  },
+  {
+    "name": "Native MIDI setter dispatch",
+    "kind": "code",
+    "old": "0x8003d390",
+    "new": "0x8003e8e0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / sub sp, #8"
+  },
+  {
+    "name": "sc_save hook",
+    "kind": "code",
+    "old": "0x8003d6a0",
+    "new": "0x8003ebf0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / mov r4, r0. Displaced 70b50446 -> 70b50446."
+  },
+  {
+    "name": "sc_save span end",
+    "kind": "code",
+    "old": "0x8003d6a4",
+    "new": "0x8003ebf4",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80006230 / cmp r4, #2"
+  },
+  {
+    "name": "AUX amount setter",
+    "kind": "code",
+    "old": "0x8003d998",
+    "new": "0x8003eee8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "SET_POINT",
+    "kind": "code",
+    "old": "0x8003da51",
+    "new": "0x8003efa1",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x8003ef28 / movs r0, r0"
+  },
+  {
+    "name": "Channel encoder dispatch",
+    "kind": "code",
+    "old": "0x8003dc88",
+    "new": "0x8003f1d8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / cmp r1, #8"
+  },
+  {
+    "name": "Page selection",
+    "kind": "code",
+    "old": "0x8003dd20",
+    "new": "0x8003f270",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / mov r4, r0"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x8003f390",
+    "kind": "code",
+    "old": "0x8003de40",
+    "new": "0x8003f390",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, lr} / sub sp, #8"
+  },
+  {
+    "name": "FX setter",
+    "kind": "code",
+    "old": "0x8003e020",
+    "new": "0x8003f570",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x8003f578 / movs r0, r0"
+  },
+  {
+    "name": "FX setter (Thumb)",
+    "kind": "code",
+    "old": "0x8003e021",
+    "new": "0x8003f571",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. b.w #0x8003f578 / movs r0, r0"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x8003f7d8",
+    "kind": "code",
+    "old": "0x8003e288",
+    "new": "0x8003f7d8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / cbz r0, #0x8003f7f0"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x8003fc50",
+    "kind": "code",
+    "old": "0x8003e700",
+    "new": "0x8003fc50",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "verify_controller_pages fixture entry 0x8003fd90",
+    "kind": "code",
+    "old": "0x8003e840",
+    "new": "0x8003fd90",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #5 / it hi"
+  },
+  {
+    "name": "verify_mixer_snapshot fixture entry 0x800400e8",
+    "kind": "code",
+    "old": "0x8003eb98",
+    "new": "0x800400e8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "Scene indicator refresh",
+    "kind": "code",
+    "old": "0x8003fcd8",
+    "new": "0x80041228",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r7, lr} / bl #0x80006230"
+  },
+  {
+    "name": "cp_draw hook",
+    "kind": "code",
+    "old": "0x8003fda8",
+    "new": "0x800412f8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #8 / it hi. Displaced 082888bf7047 -> 082888bf7047."
+  },
+  {
+    "name": "DRAW",
+    "kind": "code",
+    "old": "0x8003fda9",
+    "new": "0x800412f9",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r0, #8 / it hi"
+  },
+  {
+    "name": "cp_draw span end",
+    "kind": "code",
+    "old": "0x8003fdae",
+    "new": "0x800412fe",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Native pad dispatch",
+    "kind": "code",
+    "old": "0x800408b0",
+    "new": "0x80041e00",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "Input channel to lane",
+    "kind": "code",
+    "old": "0x80040ae8",
+    "new": "0x80041ff0",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. subs r0, #1 / uxtb r0, r0"
+  },
+  {
+    "name": "ct_queue_send",
+    "kind": "code",
+    "old": "0x800483f8",
+    "new": "0x80049920",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, lr} / mov.w r2, #-1"
+  },
+  {
+    "name": "ct_queue_send",
+    "kind": "code",
+    "old": "0x800483fe",
+    "new": "0x80049926",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r3, #0 / mov.w r4, #-1"
+  },
+  {
+    "name": "Coefficient updater",
+    "kind": "code",
+    "old": "0x80048c78",
+    "new": "0x8004a278",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / vpush {d8}"
+  },
+  {
+    "name": "Coefficient updater (Thumb)",
+    "kind": "code",
+    "old": "0x80048c79",
+    "new": "0x8004a279",
+    "evidence": "Unique 96-byte Thumb signature starting at the halfword-aligned site, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / vpush {d8}"
+  },
+  {
+    "name": "Updater issue point",
+    "kind": "code",
+    "old": "0x80048d44",
+    "new": "0x8004a344",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. uxtb r1, r0 / movw r6, #0x5e34"
+  },
+  {
+    "name": "Startup after scatter",
+    "kind": "code",
+    "old": "0x80067a60",
+    "new": "0x80069120",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r7, lr} / bl #0x8001b6d0"
+  },
+  {
+    "name": "Startup emulation stop",
+    "kind": "code",
+    "old": "0x80067a62",
+    "new": "0x80069122",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x8001b6d0 / bl #0x8001ba00"
+  },
+  {
+    "name": "startup_init_hook",
+    "kind": "code",
+    "old": "0x80067a84",
+    "new": "0x80069144",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. bl #0x80075c78 / movs r0, #0. Displaced 0cf098fd -> 0cf098fd."
+  },
+  {
+    "name": "Startup return LR",
+    "kind": "code",
+    "old": "0x80067a89",
+    "new": "0x80069149",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. movs r0, #0 / pop {r7, pc}"
+  },
+  {
+    "name": "MIDI pack7 encoder",
+    "kind": "code",
+    "old": "0x8006e658",
+    "new": "0x8006fd18",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #8"
+  },
+  {
+    "name": "USB diagnostic hook",
+    "kind": "code",
+    "old": "0x800737f6",
+    "new": "0x80074eb6",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. ldr r0, [r5, #0xc] / str r0, [sp, #0x30]"
+  },
+  {
+    "name": "DELAY",
+    "kind": "code",
+    "old": "0x80074159",
+    "new": "0x80075819",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, r7, lr} / sub sp, #4"
+  },
+  {
+    "name": "Task priority access",
+    "kind": "code",
+    "old": "0x80074440",
+    "new": "0x80075b00",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. cmp r1, #0x20 / blo #0x80075b18"
+  },
+  {
+    "name": "Stock scheduler",
+    "kind": "code",
+    "old": "0x800745b8",
+    "new": "0x80075c78",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / sub sp, #8"
+  },
+  {
+    "name": "Stock scheduler (Thumb)",
+    "kind": "code",
+    "old": "0x800745b9",
+    "new": "0x80075c79",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push {r4, r5, r6, lr} / sub sp, #8"
+  },
+  {
+    "name": "startup_idle_hook",
+    "kind": "code",
+    "old": "0x800745e8",
+    "new": "0x80075ca8",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. mov.w r0, #0x20 / msr basepri, r0. Displaced 4ff02000 -> 4ff02000."
+  },
+  {
+    "name": "Idle continuation",
+    "kind": "code",
+    "old": "0x800745ec",
+    "new": "0x80075cac",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. msr basepri, r0 / isb sy"
+  },
+  {
+    "name": "Idle continuation (Thumb)",
+    "kind": "code",
+    "old": "0x800745ed",
+    "new": "0x80075cad",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. msr basepri, r0 / isb sy"
+  },
+  {
+    "name": "Unlock",
+    "kind": "code",
+    "old": "0x800763d8",
+    "new": "0x80077a98",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "Unlock (Thumb)",
+    "kind": "code",
+    "old": "0x800763d9",
+    "new": "0x80077a99",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "Lock",
+    "kind": "code",
+    "old": "0x80076950",
+    "new": "0x80078010",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "Lock (Thumb)",
+    "kind": "code",
+    "old": "0x80076951",
+    "new": "0x80078011",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #0xc"
+  },
+  {
+    "name": "Task create",
+    "kind": "code",
+    "old": "0x80076c60",
+    "new": "0x80078320",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Task create (Thumb)",
+    "kind": "code",
+    "old": "0x80076c61",
+    "new": "0x80078321",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr} / sub sp, #4"
+  },
+  {
+    "name": "Scatter copy",
+    "kind": "code",
+    "old": "0x80079498",
+    "new": "0x8007ab58",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. b #0x8007ab60 / ldm r0!, {r3}"
+  },
+  {
+    "name": "Scatter zero",
+    "kind": "code",
+    "old": "0x800794a8",
+    "new": "0x8007ab68",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -96 bytes, masking MOVW/T and long branch operands. movs r0, #0 / b #0x8007ab70"
+  },
+  {
+    "name": "Pad gain table",
+    "kind": "code",
+    "old": "0x8008c258",
+    "new": "0x8008d918",
+    "evidence": "Identical 512-byte table window in both stock files, unique normalized neighborhood."
+  },
+  {
+    "name": "Level table",
+    "kind": "code",
+    "old": "0x8008c664",
+    "new": "0x8008dd24",
+    "evidence": "Identical 512-byte table window in both stock files, unique normalized neighborhood."
+  },
+  {
+    "name": "LED ring pattern table",
+    "kind": "code",
+    "old": "0x800a1378",
+    "new": "0x800a2a38",
+    "evidence": "Identical 512-byte table window in both stock files, unique normalized neighborhood."
+  },
+  {
+    "name": "Panel key table",
+    "kind": "code",
+    "old": "0x800a153c",
+    "new": "0x800a2bfc",
+    "evidence": "Identical 512-byte table window in both stock files, unique normalized neighborhood."
+  },
+  {
+    "name": "Scatter start",
+    "kind": "code",
+    "old": "0x800a68dc",
+    "new": "0x800a7fc0",
+    "evidence": "Eight 16-byte records ending at pointer in 0x80001990. DSP is record 5."
+  },
+  {
+    "name": "DSP record",
+    "kind": "code",
+    "old": "0x800a691c",
+    "new": "0x800a8000",
+    "evidence": "Eight 16-byte records ending at pointer in 0x80001990. DSP is record 5."
+  },
+  {
+    "name": "Extended DSP/code/globals records end",
+    "kind": "code",
+    "old": "0x800a694c",
+    "new": "0x800a8030",
+    "evidence": "Eight 16-byte records ending at pointer in 0x80001990. DSP is record 5."
+  },
+  {
+    "name": "Stock scatter end",
+    "kind": "code",
+    "old": "0x800a695c",
+    "new": "0x800a8040",
+    "evidence": "Eight 16-byte records ending at pointer in 0x80001990. DSP is record 5."
+  },
+  {
+    "name": "First scatter source",
+    "kind": "code",
+    "old": "0x800a6980",
+    "new": "0x800a8080",
+    "evidence": "Record 1 source, after 64 bytes of zero padding."
+  },
+  {
+    "name": "DSP copy source",
+    "kind": "ramcode",
+    "old": "0x800a9408",
+    "new": "0x800aac08",
+    "evidence": "Record 5 source plus 0x0. DSP expands first, then code and globals replace consumed input."
+  },
+  {
+    "name": "Added code",
+    "kind": "ramcode",
+    "old": "0x800a9688",
+    "new": "0x800aae88",
+    "evidence": "Record 5 source plus 0x280. DSP expands first, then code and globals replace consumed input."
+  },
+  {
+    "name": "Added globals",
+    "kind": "ramcode",
+    "old": "0x800b0a00",
+    "new": "0x800b2200",
+    "evidence": "Record 5 source plus 0x75f8. DSP expands first, then code and globals replace consumed input."
+  },
+  {
+    "name": "Globals limit",
+    "kind": "ramcode",
+    "old": "0x800b1180",
+    "new": "0x800b2980",
+    "evidence": "Record 5 source plus 0x7d78. DSP expands first, then code and globals replace consumed input."
+  },
+  {
+    "name": "Offline candidate start",
+    "kind": "code",
+    "old": "0x800b6b00",
+    "new": "0x800b8300",
+    "evidence": "First 256-byte boundary after MAIN end 0x800b82ec, FF fill."
+  },
+  {
+    "name": "Initialized RAM start / offline placement limit",
+    "kind": "ram",
+    "old": "0x801f5400",
+    "new": "0x800e2400",
+    "evidence": "Record 1 destination."
+  },
+  {
+    "name": "Scene enable",
+    "kind": "ram",
+    "old": "0x801f8bed",
+    "new": "0x800e5bed",
+    "evidence": "Base 0x801f8bec -> 0x800e5bec, field +0x1, see 0x8003be10 -> 0x8003d348 and emulator fixtures."
+  },
+  {
+    "name": "Per-scene dirty bytes",
+    "kind": "ram",
+    "old": "0x801f8bf1",
+    "new": "0x800e5bf1",
+    "evidence": "Base 0x801f8bec -> 0x800e5bec, field +0x5, see 0x8003be90 -> 0x8003d3c8 and emulator fixtures."
+  },
+  {
+    "name": "Ramp task context",
+    "kind": "ram",
+    "old": "0x801f8f20",
+    "new": "0x800e5f2c",
+    "evidence": "2 matching MOVW/MOVT references including 0x8001022e -> 0x800105de."
+  },
+  {
+    "name": "TICKS",
+    "kind": "ram",
+    "old": "0x801f9050",
+    "new": "0x800e6060",
+    "evidence": "Base 0x801f9038 -> 0x800e6048, field +0x18, see 0x8006d33c -> 0x8006e9fc and emulator fixtures."
+  },
+  {
+    "name": "Ramp slot initial pointer",
+    "kind": "ram",
+    "old": "0x8021383c",
+    "new": "0x8010083c",
+    "evidence": "1 matching MOVW/MOVT references including 0x800103f8 -> 0x800107a8."
+  },
+  {
+    "name": "CONFIG",
+    "kind": "ram",
+    "old": "0x80440dc8",
+    "new": "0x8032ddc8",
+    "evidence": "133 matching MOVW/MOVT references including 0x80005da4 -> 0x80005e34."
+  },
+  {
+    "name": "VIEW",
+    "kind": "ram",
+    "old": "0x804430d8",
+    "new": "0x803300d8",
+    "evidence": "MOVW #0x2310 and LDRB at 0x800061d0 -> 0x80006260 from CONFIG."
+  },
+  {
+    "name": "Scene and global persistence buffer",
+    "kind": "ram",
+    "old": "0x804439a0",
+    "new": "0x803309a0",
+    "evidence": "9 matching MOVW/MOVT references including 0x8002bad4 -> 0x8002be84."
+  },
+  {
+    "name": "LED_LOCK",
+    "kind": "ram",
+    "old": "0x80446840",
+    "new": "0x80333840",
+    "evidence": "20 matching MOVW/MOVT references including 0x800075e8 -> 0x80007678."
+  },
+  {
+    "name": "Ramp slots",
+    "kind": "ram",
+    "old": "0x80540a0c",
+    "new": "0x8042da0c",
+    "evidence": "3 matching MOVW/MOVT references including 0x80010154 -> 0x80010504."
+  },
+  {
+    "name": "REC_STATE",
+    "kind": "ram",
+    "old": "0x80578ebc",
+    "new": "0x80465ebc",
+    "evidence": "11 matching MOVW/MOVT references including 0x80034bd4 -> 0x80036134."
+  },
+  {
+    "name": "RECORDER_BUSY",
+    "kind": "ram",
+    "old": "0x80578ec0",
+    "new": "0x80465ec0",
+    "evidence": "Base 0x80578ebc -> 0x80465ebc, field +0x4, see 0x80034dcc -> 0x8003635c and emulator fixtures."
+  },
+  {
+    "name": "LED",
+    "kind": "ram",
+    "old": "0x8062939c",
+    "new": "0x8051639c",
+    "evidence": "22 matching MOVW/MOVT references including 0x800071b8 -> 0x80007248."
+  },
+  {
+    "name": "Decoded filename",
+    "kind": "ram",
+    "old": "0x80629474",
+    "new": "0x80516474",
+    "evidence": "2 matching MOVW/MOVT references including 0x800301b0 -> 0x80030588."
+  },
+  {
+    "name": "Packed MIDI output",
+    "kind": "ram",
+    "old": "0x8062990e",
+    "new": "0x8051690e",
+    "evidence": "4 matching MOVW/MOVT references including 0x800307c4 -> 0x80030bec."
+  },
+  {
+    "name": "SESSION",
+    "kind": "ram",
+    "old": "0x80629b60",
+    "new": "0x80516b60",
+    "evidence": "Base 0x80629b58 -> 0x80516b58, field +0x8, see 0x800301fe -> 0x800305d6 and emulator fixtures."
+  },
+  {
+    "name": "PANEL",
+    "kind": "ram",
+    "old": "0x808c7528",
+    "new": "0x807b4988",
+    "evidence": "17 matching MOVW/MOVT references including 0x80039380 -> 0x8003a8a0."
+  },
+  {
+    "name": "Panel key status",
+    "kind": "ram",
+    "old": "0x808cb600",
+    "new": "0x807b8a60",
+    "evidence": "Base 0x808c7528 -> 0x807b4988, field +0x40d8, see 0x800399c8 -> 0x8003aee8 and emulator fixtures."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x0",
+    "kind": "ram",
+    "old": "0x80960080",
+    "new": "0x8084d500",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x60",
+    "kind": "ram",
+    "old": "0x809600e0",
+    "new": "0x8084d560",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x64",
+    "kind": "ram",
+    "old": "0x809600e4",
+    "new": "0x8084d564",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x68",
+    "kind": "ram",
+    "old": "0x809600e8",
+    "new": "0x8084d568",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x1d60",
+    "kind": "ram",
+    "old": "0x80961de0",
+    "new": "0x8084f260",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x2600",
+    "kind": "ram",
+    "old": "0x80962680",
+    "new": "0x8084fb00",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "Offline BSS proposal boundary 0x2640",
+    "kind": "ram",
+    "old": "0x809626c0",
+    "new": "0x8084fb40",
+    "evidence": "Offline proposal at aligned end of BSS record 6 plus original relative placement. No installed allocation."
+  },
+  {
+    "name": "RING",
+    "kind": "ram",
+    "old": "0x81429800",
+    "new": "0x81235800",
+    "evidence": "3 matching MOVW/MOVT references including 0x800121b0 -> 0x80012560."
+  },
+  {
+    "name": "Unused SD diagnostic prologue",
+    "kind": "code",
+    "old": "0x80068378",
+    "new": "0x80069a38",
+    "evidence": "Unique 96-byte Thumb signature from aligned site -48 bytes, masking MOVW/T and long branch operands. push.w {r4, r5, r6, r7, r8, sb, sl, lr} / ldrb r7, [r0, #1]"
+  },
+  {
+    "name": "Scatter record 1 length",
+    "kind": "field",
+    "old": "0x3780",
+    "new": "0x3780",
+    "evidence": "Little-endian word 2 of record at 0x800a68dc -> 0x800a7fc0."
+  },
+  {
+    "name": "Scatter record 2 source",
+    "kind": "code",
+    "old": "0x800a7380",
+    "new": "0x800a8a80",
+    "evidence": "Little-endian word 0 of record at 0x800a68ec -> 0x800a7fd0."
+  },
+  {
+    "name": "Scatter record 2 destination",
+    "kind": "ram",
+    "old": "0x80bb9400",
+    "new": "0x809c5400",
+    "evidence": "Little-endian word 1 of record at 0x800a68ec -> 0x800a7fd0."
+  },
+  {
+    "name": "Scatter record 2 length",
+    "kind": "field",
+    "old": "0xbb800",
+    "new": "0xbb800",
+    "evidence": "Little-endian word 2 of record at 0x800a68ec -> 0x800a7fd0."
+  },
+  {
+    "name": "Scatter record 3 source",
+    "kind": "code",
+    "old": "0x800a8b08",
+    "new": "0x800aa208",
+    "evidence": "Little-endian word 0 of record at 0x800a68fc -> 0x800a7fe0."
+  },
+  {
+    "name": "Scatter record 3 destination",
+    "kind": "ram",
+    "old": "0x0",
+    "new": "0x0",
+    "evidence": "Little-endian word 1 of record at 0x800a68fc -> 0x800a7fe0."
+  },
+  {
+    "name": "Scatter record 3 length",
+    "kind": "field",
+    "old": "0x34",
+    "new": "0x34",
+    "evidence": "Little-endian word 2 of record at 0x800a68fc -> 0x800a7fe0."
+  },
+  {
+    "name": "Scatter record 4 source",
+    "kind": "code",
+    "old": "0x800a9208",
+    "new": "0x800aaa08",
+    "evidence": "Little-endian word 0 of record at 0x800a690c -> 0x800a7ff0."
+  },
+  {
+    "name": "Scatter record 4 length",
+    "kind": "field",
+    "old": "0xbb00",
+    "new": "0xbb00",
+    "evidence": "Little-endian word 2 of record at 0x800a690c -> 0x800a7ff0."
+  },
+  {
+    "name": "Scatter record 5 length",
+    "kind": "field",
+    "old": "0xd6dc",
+    "new": "0xd6e4",
+    "evidence": "Little-endian word 2 of record at 0x800a691c -> 0x800a8000."
+  },
+  {
+    "name": "Scatter record 6 destination",
+    "kind": "ram",
+    "old": "0x801f8b80",
+    "new": "0x800e5b80",
+    "evidence": "Little-endian word 1 of record at 0x800a692c -> 0x800a8010."
+  },
+  {
+    "name": "Scatter record 6 length",
+    "kind": "field",
+    "old": "0x7674f8",
+    "new": "0x767978",
+    "evidence": "Little-endian word 2 of record at 0x800a692c -> 0x800a8010."
+  },
+  {
+    "name": "Scatter record 7 destination",
+    "kind": "ram",
+    "old": "0x80c74c00",
+    "new": "0x80a80c00",
+    "evidence": "Little-endian word 1 of record at 0x800a693c -> 0x800a8020."
+  },
+  {
+    "name": "Scatter record 7 length",
+    "kind": "field",
+    "old": "0x12b1400",
+    "new": "0x14e3c00",
+    "evidence": "Little-endian word 2 of record at 0x800a693c -> 0x800a8020."
+  },
+  {
+    "name": "Scatter record 8 destination",
+    "kind": "ram",
+    "old": "0x2000bb00",
+    "new": "0x2000bb00",
+    "evidence": "Little-endian word 1 of record at 0x800a694c -> 0x800a8030."
+  },
+  {
+    "name": "Scatter record 8 length",
+    "kind": "field",
+    "old": "0xd1b4",
+    "new": "0xd1b4",
+    "evidence": "Little-endian word 2 of record at 0x800a694c -> 0x800a8030."
+  },
+  {
+    "name": "MAIN file end",
+    "kind": "field",
+    "old": "0xb5ce4",
+    "new": "0xb74ec",
+    "evidence": "Length at +0x2851f8 plus 512-byte header. Also end of record 5 source."
+  },
+  {
+    "name": "Diagnostic USB marker file offset",
+    "kind": "field",
+    "old": "0xa1d55",
+    "new": "0xa3415",
+    "evidence": "Third ZOOM L6 NUL string, letter L."
+  },
+  {
+    "name": "Editor pad request 0",
+    "kind": "field",
+    "old": "0x38",
+    "new": "0x3a",
+    "evidence": "ADD r2, pad, immediate at 0x800303e0 -> 0x800307e8"
+  },
+  {
+    "name": "Editor pad request 1",
+    "kind": "field",
+    "old": "0x3c",
+    "new": "0x3e",
+    "evidence": "ADD r2, pad, immediate at 0x800303f4 -> 0x800307fc"
+  },
+  {
+    "name": "Editor pad request 2",
+    "kind": "field",
+    "old": "0x40",
+    "new": "0x42",
+    "evidence": "ADD r2, pad, immediate at 0x80030408 -> 0x80030810"
+  },
+  {
+    "name": "Editor pad request 3",
+    "kind": "field",
+    "old": "0x44",
+    "new": "0x46",
+    "evidence": "ADD r2, pad, immediate at 0x80030418 -> 0x80030820"
+  },
+  {
+    "name": "CONFIG scene mask",
+    "kind": "field",
+    "old": "0x308",
+    "new": "0x308",
+    "evidence": "Identical immediate at 0x800061a8 -> 0x80006238, r0, [r0, #0x308]"
+  },
+  {
+    "name": "CONFIG MIDI control setting",
+    "kind": "field",
+    "old": "0x31e",
+    "new": "0x31e",
+    "evidence": "Identical immediate at 0x80005e70 -> 0x80005f00, r0, [r0, #0x31e]"
+  },
+  {
+    "name": "CONFIG MIDI output setting",
+    "kind": "field",
+    "old": "0x31f",
+    "new": "0x31f",
+    "evidence": "Identical immediate at 0x80005ef0 -> 0x80005f80, r0, [r0, #0x31f]"
+  },
+  {
+    "name": "CONFIG MIDI channel",
+    "kind": "field",
+    "old": "0x328",
+    "new": "0x328",
+    "evidence": "Identical immediate at 0x80005ee0 -> 0x80005f70, r0, [r0, #0x328]"
+  },
+  {
+    "name": "CONFIG CC array",
+    "kind": "field",
+    "old": "0x32d",
+    "new": "0x32d",
+    "evidence": "Identical immediate at 0x80005ec2 -> 0x80005f52, r0, [r0, #0x32d]"
+  },
+  {
+    "name": "CONFIG selected scene",
+    "kind": "field",
+    "old": "0x2308",
+    "new": "0x2308",
+    "evidence": "Identical immediate at 0x80006184 -> 0x80006214, r0, #0x2308"
+  },
+  {
+    "name": "CONFIG selected view",
+    "kind": "field",
+    "old": "0x2310",
+    "new": "0x2310",
+    "evidence": "Identical immediate at 0x800061d4 -> 0x80006264, r0, #0x2310"
+  },
+  {
+    "name": "CONFIG pad paths",
+    "kind": "field",
+    "old": "0x798",
+    "new": "0x798",
+    "evidence": "Identical immediate at 0x80006210 -> 0x800062a0, r0, r0, #0x798"
+  },
+  {
+    "name": "CONFIG pad stride",
+    "kind": "field",
+    "old": "0x20a",
+    "new": "0x20a",
+    "evidence": "Identical immediate at 0x80006204 -> 0x80006294, r2, #0x20a"
+  },
+  {
+    "name": "CONFIG native mix size",
+    "kind": "field",
+    "old": "0x306",
+    "new": "0x306",
+    "evidence": "Identical immediate at 0x80006b04 -> 0x80006b94, r2, #0x306"
+  },
+  {
+    "name": "AUX pair",
+    "kind": "field",
+    "old": "0x30d",
+    "new": "0x30d",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "chain pair",
+    "kind": "field",
+    "old": "0x30f",
+    "new": "0x30f",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "controller record",
+    "kind": "field",
+    "old": "0x391",
+    "new": "0x391",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "pad record",
+    "kind": "field",
+    "old": "0x409",
+    "new": "0x409",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "scene extensions",
+    "kind": "field",
+    "old": "0x415",
+    "new": "0x415",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "global copy size",
+    "kind": "field",
+    "old": "0x488",
+    "new": "0x488",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "persistent globals",
+    "kind": "field",
+    "old": "0xf20",
+    "new": "0xf20",
+    "evidence": "0x80006ab8 -> 0x80006b48 copies CONFIG+0x308 to persistent +0xf20 for 0x488 bytes. Sanitizer clears +0xfa9 for 0x3ff bytes at 0x8002b9d2 -> 0x8002bd82. Custom offsets within the same layout."
+  },
+  {
+    "name": "DSP pan",
+    "kind": "field",
+    "old": "0xc0",
+    "new": "0xc0",
+    "evidence": "Bulk recompute instruction 0x8000c714 -> 0x8000ca54, s2, [sb, #0xc0]"
+  },
+  {
+    "name": "DSP send",
+    "kind": "field",
+    "old": "0x110",
+    "new": "0x110",
+    "evidence": "Bulk recompute instruction 0x8000c76a -> 0x8000caaa, s2, [sb, #0x110]"
+  },
+  {
+    "name": "DSP AUX factor",
+    "kind": "field",
+    "old": "0x1dc",
+    "new": "0x1dc",
+    "evidence": "Bulk recompute instruction 0x8000c9ae -> 0x8000ccee, s2, [r8, #0x1dc]"
+  },
+  {
+    "name": "DSP AUX factor",
+    "kind": "field",
+    "old": "0x1e8",
+    "new": "0x1e8",
+    "evidence": "Bulk recompute instruction 0x8000c9a2 -> 0x8000cce2, s0, [r8, #0x1e8]"
+  },
+  {
+    "name": "DSP AUX factor",
+    "kind": "field",
+    "old": "0x1f4",
+    "new": "0x1f4",
+    "evidence": "Bulk recompute instruction 0x8000c9a6 -> 0x8000cce6, s2, [r8, #0x1f4]"
+  },
+  {
+    "name": "DSP gain rows",
+    "kind": "field",
+    "old": "0x5e34",
+    "new": "0x5e34",
+    "evidence": "Bulk recompute instruction 0x8000c73e -> 0x8000ca7e, r0, #0x5e34"
+  },
+  {
+    "name": "DSP AUX1",
+    "kind": "field",
+    "old": "0x5e84",
+    "new": "0x5e84",
+    "evidence": "Bulk recompute instruction 0x8000c780 -> 0x8000cac0, r0, #0x5e84"
+  },
+  {
+    "name": "DSP AUX2",
+    "kind": "field",
+    "old": "0x5eac",
+    "new": "0x5eac",
+    "evidence": "Bulk recompute instruction 0x8000c67c -> 0x8000c9bc, r0, #0x5eac"
+  },
+  {
+    "name": "DSP ramp states",
+    "kind": "field",
+    "old": "0x5ed4",
+    "new": "0x5ed4",
+    "evidence": "Bulk recompute instruction 0x8000c736 -> 0x8000ca76, r0, #0x5ed4"
+  },
+  {
+    "name": "DSP AUX master",
+    "kind": "field",
+    "old": "0x6218",
+    "new": "0x6218",
+    "evidence": "Bulk recompute instruction 0x8000c9b2 -> 0x8000ccf2, r0, #0x6218"
+  },
+  {
+    "name": "DSP master ramp",
+    "kind": "field",
+    "old": "0x622c",
+    "new": "0x622c",
+    "evidence": "Bulk recompute instruction 0x8000c9b6 -> 0x8000ccf6, r1, #0x622c"
+  },
+  {
+    "name": "AUX1 ramp",
+    "kind": "field",
+    "old": "0x5fc4",
+    "new": "0x5fc4",
+    "evidence": "Updater 0x80048c78 -> 0x8004a278 uses base +0x5ed4 and 10 states of 12 bytes per row, rows 2 and 3."
+  },
+  {
+    "name": "AUX2 ramp",
+    "kind": "field",
+    "old": "0x603c",
+    "new": "0x603c",
+    "evidence": "Updater 0x80048c78 -> 0x8004a278 uses base +0x5ed4 and 10 states of 12 bytes per row, rows 2 and 3."
+  },
+  {
+    "name": "Mixer reset flag",
+    "kind": "field",
+    "old": "0x1fc",
+    "new": "0x1fc",
+    "evidence": "Reset veneers 0x80002b78 and 0x80002b90 -> 0x80002c08 and 0x80002c20 store 1 at C+0x1fc."
+  },
+  {
+    "name": "CONFIG auto power",
+    "kind": "field",
+    "old": "0x30c",
+    "new": "0x30c",
+    "evidence": "Identical immediate at 0x80006520 -> 0x800065b0, strb.w r0, [r1, #0x30c]"
+  },
+  {
+    "name": "CONFIG recorder mode",
+    "kind": "field",
+    "old": "0x31d",
+    "new": "0x31d",
+    "evidence": "Identical immediate at 0x80006940 -> 0x800069d0, strb.w r0, [r1, #0x31d]"
+  },
+  {
+    "name": "CONFIG battery",
+    "kind": "field",
+    "old": "0x320",
+    "new": "0x320",
+    "evidence": "Identical immediate at 0x80006588 -> 0x80006618, str.w r0, [r1, #0x320]"
+  },
+  {
+    "name": "CONFIG pad notes",
+    "kind": "field",
+    "old": "0x329",
+    "new": "0x329",
+    "evidence": "Identical immediate at 0x80006232 -> 0x800062c2, ldrb.w r0, [r0, #0x329]"
+  },
+  {
+    "name": "CONFIG lane stride",
+    "kind": "field",
+    "old": "0x15",
+    "new": "0x15",
+    "evidence": "Identical immediate at 0x80005efc -> 0x80005f8c, movs r3, #0x15"
+  },
+  {
+    "name": "CONFIG lane stereo flag",
+    "kind": "field",
+    "old": "0x12",
+    "new": "0x12",
+    "evidence": "Identical immediate at 0x80005fde -> 0x8000606e, ldrsb.w r0, [r0, #0x12]"
+  },
+  {
+    "name": "CONFIG lane AUX point array",
+    "kind": "field",
+    "old": "0x13",
+    "new": "0x13",
+    "evidence": "Identical immediate at 0x80005f08 -> 0x80005f98, ldrb r0, [r0, #0x13]"
+  },
+  {
+    "name": "CONFIG lane level array",
+    "kind": "field",
+    "old": "0xd2",
+    "new": "0xd2",
+    "evidence": "Identical immediate at 0x80005f4a -> 0x80005fda, ldrsb.w r0, [r0, #0xd2]"
+  },
+  {
+    "name": "CONFIG FX selection",
+    "kind": "field",
+    "old": "0xe0",
+    "new": "0xe0",
+    "evidence": "Identical immediate at 0x800060c6 -> 0x80006156, ldrsb.w r0, [r0, #0xe0]"
+  },
+  {
+    "name": "CONFIG input detection words",
+    "kind": "field",
+    "old": "0x2314",
+    "new": "0x2314",
+    "evidence": "Identical immediate at 0x80006274 -> 0x80006304, movw r1, #0x2314"
+  },
+  {
+    "name": "CONFIG start cursor",
+    "kind": "field",
+    "old": "0x238c",
+    "new": "0x238c",
+    "evidence": "Identical immediate at 0x8000690c -> 0x8000699c, movw r1, #0x238c"
+  },
+  {
+    "name": "CONFIG stop cursor",
+    "kind": "field",
+    "old": "0x2390",
+    "new": "0x2390",
+    "evidence": "Identical immediate at 0x8000691c -> 0x800069ac, movw r1, #0x2390"
+  },
+  {
+    "name": "Detection getter",
+    "kind": "code",
+    "old": "0x80006258",
+    "new": "0x800062e8",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  },
+  {
+    "name": "Detection setter",
+    "kind": "code",
+    "old": "0x80006a40",
+    "new": "0x80006ad0",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  },
+  {
+    "name": "Detection apply 1",
+    "kind": "code",
+    "old": "0x8003ea90",
+    "new": "0x8003ffe0",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  },
+  {
+    "name": "Detection apply 2",
+    "kind": "code",
+    "old": "0x8003eaf0",
+    "new": "0x80040040",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  },
+  {
+    "name": "Physical input read",
+    "kind": "code",
+    "old": "0x80008440",
+    "new": "0x80008570",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  },
+  {
+    "name": "Input index conversion",
+    "kind": "code",
+    "old": "0x80008838",
+    "new": "0x80008968",
+    "evidence": "Matched Thumb body and input initialization callers around 0x8003bfe0 -> 0x8003d518. The apply calls now fetch separate arguments."
+  }
+]

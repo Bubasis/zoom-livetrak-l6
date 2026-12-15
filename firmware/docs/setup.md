@@ -21,15 +21,15 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-## 3. Zoom's v1.10 firmware
+## 3. Zoom's v1.20 firmware
 
-Download **L6 v1.10** from Zoom's
+Download **L6 v1.20** from Zoom's
 [L6 support page](https://zoomcorp.com/en/us/digital-mixer-multi-track-recorders/digital-mixer-recorder/livetrak-l6-final/l6-support/)
-(the LiveTrak **L6**, not the L6max, which has its own v1.10). Unzip it and
-copy `L6_v1.10_E/L6.BIN` to `Reference/L6_v1.10_E/L6.BIN`, then check it:
+(the LiveTrak **L6**, not the L6max, which has its own firmware). Unzip it and
+copy `L6_v1.20_E/L6.BIN` to `Reference/L6_v1.20_E/L6.BIN`, then check it:
 
 ```sh
-shasum -a 256 Reference/L6_v1.10_E/L6.BIN
+shasum -a 256 Reference/L6_v1.20_E/L6.BIN
 ```
 
 ```text
@@ -54,7 +54,7 @@ Build the release:
 PYTHONPATH=tools/firmware:tools/device python tools/firmware/build_release.py
 ```
 
-This writes `release/1.0.0/`: `L6.BIN`, `SHA256SUMS`, `manifest.json` and
+This writes `release/2.0.0/`: `L6.BIN`, `SHA256SUMS`, `manifest.json` and
 `recipe.json` (the same release for the browser patcher, also copied to
 `patcher/recipes/`). The image is reproducible: the build stops if it differs
 from the published hash:

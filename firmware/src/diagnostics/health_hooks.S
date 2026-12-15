@@ -13,7 +13,7 @@ health_parser:
     cmp r0,#0
     pop.w {r0,r1,r2,r3,r4,lr}
     bne 1f
-    /* Displaced four-byte prologue at 800301f0. */
+    /* Displaced four-byte prologue at 800305c8. */
     push.w {r4,r5,r6,r7,r8,r9,r10,lr}
     b.w health_parser_resume
 1:  bx lr
@@ -21,6 +21,6 @@ health_parser:
 .global health_sd_original
 .thumb_func
 health_sd_original:
-    /* Displaced four-byte prologue at 80068378. */
+    /* Displaced four-byte prologue at 80069a38. */
     push.w {r4,r5,r6,r7,r8,r9,r10,lr}
     b.w health_sd_resume

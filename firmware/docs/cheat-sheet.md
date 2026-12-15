@@ -1,6 +1,6 @@
 # Zoom LiveTrak L6 — Custom Firmware Cheat Sheet
 
-**Firmware 1.0.0**
+**Firmware 2.0.0** (built on Zoom's v1.20)
 
 For the original Zoom LiveTrak L6 (not the L6max) running this custom firmware.
 
@@ -165,11 +165,11 @@ Use **L6 for L6 Editor Port**. First verify the L6 identity and request its stoc
 
 ```text
 Identity request:       F0 7E 00 06 01 F7
-Expected L6 1.10 reply: F0 7E 00 06 02 52 72 00 0B 00 31 2E 31 30 F7
+Expected L6 1.20 reply: F0 7E 00 06 02 52 72 00 0B 00 31 2E 32 30 F7
 Configuration request: F0 52 00 00 2B F7
 ```
 
-The configuration reply starts `F0 52 00 00 2A` and is 139 bytes. The firmware still identifies as 1.10; that alone does not identify the custom build. Custom SysEx delivery is established on the Editor USB port, not on DIN. Controller CC traffic uses **L6 Mixer Control Port**.
+The configuration reply starts `F0 52 00 00 2A` and is 139 bytes. The firmware still identifies as 1.20; that alone does not identify the custom build. Custom SysEx delivery is established on the Editor USB port, not on DIN. Controller CC traffic uses **L6 Mixer Control Port**.
 
 ### Stereo AUX — command 09, version 01
 

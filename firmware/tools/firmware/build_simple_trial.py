@@ -83,7 +83,7 @@ def trial(mode='tap'):
              'Assignment while pad 1 plays stops it first, as the Editor select does',
              'Worker stack is measured by painting 15 KiB below its entry frame'] if mode=='handoff' else
             ['Diagnostic build of the experiment 21 behavior: per-take worker lag, write time and step gaps',
-             'Task priorities are read from task control blocks (+0x2c); the offset is taken from stock 0x80074440',
+             'Task priorities are read from task control blocks (+0x2c); the offset is taken from stock 0x80075b00',
              'Worker stack is measured by painting 15 KiB below its entry frame'] if mode=='diag' else
             ['History doubled to 2.731 s by shortening the stock ring to 207,232 frames (4.317 s)',
              '16-KiB writes and worker priority 10 (above SamplerFileAssign, below RecPlayCtl and Main)',

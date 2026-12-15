@@ -8,12 +8,12 @@ from capture_jump_patches import ROOT,BIAS,symbols
 from plan_capture_packing import packing,report as packing_report
 
 ELF=ROOT/'src/capture/capture-only-startup.elf'
-SPECS=(dict(site=0x80067a84,original='0cf098fd',adapter='startup_init_hook',
-            continuation=0x800745b8,replay='branch to stock scheduler with LR=0x80067a89'),
-       dict(site=0x800745e8,original='4ff02000',adapter='startup_idle_hook',
-            continuation=0x800745ec,replay='mov.w r0,#0x20'))
+SPECS=(dict(site=0x80069144,original='0cf098fd',adapter='startup_init_hook',
+            continuation=0x80075c78,replay='branch to stock scheduler with LR=0x80069149'),
+       dict(site=0x80075ca8,original='4ff02000',adapter='startup_idle_hook',
+            continuation=0x80075cac,replay='mov.w r0,#0x20'))
 
-def make_patch(stock,spec,target,*,code_interval=(0x800b6b00,0x801f5400)):
+def make_patch(stock,spec,target,*,code_interval=(0x800b8300,0x800e2400)):
     if not target&1 or not code_interval[0]<=target<code_interval[1]:
         raise ValueError('target must be Thumb code in candidate interval')
     site=spec['site'];old=bytes.fromhex(spec['original'])
@@ -30,11 +30,11 @@ def plan():
     patches=[make_patch(stock,s,names[s['adapter']]) for s in SPECS]
     p=packing_report(packing(ELF))
     assert p['spare_bytes']>=0
-    assert p['globals']==[0x80960080,0x809600e0]
+    assert p['globals']==[0x8084d500,0x8084d560]
     return dict(status='offline_startup_fixture_not_deployable',firmware_sha256=STOCK_SHA,
         startup_elf_sha256=hashlib.sha256(ELF.read_bytes()).hexdigest(),patches=patches,
-        packing=p,candidate_manager=[0x80961de0,0x80962680],
-        candidate_worker=[0x80962680,0x809626c0],
+        packing=p,candidate_manager=[0x8084f260,0x8084fb00],
+        candidate_worker=[0x8084fb00,0x8084fb40],
         descriptor_and_configuration='local registration inputs copied by compiled manager/worker',
         limitations=['Candidate RAM addresses are unapproved for the device',
             'Two startup jumps only; audio/control/storage integration remains incomplete',
