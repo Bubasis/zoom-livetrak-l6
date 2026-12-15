@@ -23,5 +23,5 @@ SOFTWARE.
 
 This licence covers this repository's own source code and documentation. It
 does not cover Zoom's firmware, which is not included and must be obtained from
-Zoom; built images combine this project's code with Zoom's v1.10 firmware and
+Zoom; built images combine this project's code with Zoom's v1.20 firmware and
 are subject to Zoom's terms for that firmware.

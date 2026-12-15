@@ -50,7 +50,10 @@ history features. See [Credits](#licence-and-credits).
   notified when a scene is recalled or AUX Mute changes.
 
 The full reference, including every gesture, LED meaning, default CC map and
-SysEx message, is in the [cheat sheet](docs/cheat-sheet.md).
+SysEx message, is in the [cheat sheet](docs/cheat-sheet.md). For a step-by-step
+guide with worked SysEx examples, read the [supplemental manual](docs/manual.md)
+(also as a PDF, with the cheat sheet, on the
+[2.0.0 release page](https://github.com/Bubasis/zoom-livetrak-l6/releases/tag/v2.0.0)).
 
 ## Before you install
 
