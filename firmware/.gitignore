@@ -1,0 +1,31 @@
+# Vendor downloads, firmware images and local device/deployment evidence.
+/Reference/
+/deployment/
+/release/
+
+# Local reports, recordings, device inventories and session state.
+/analysis/
+
+# Build output, Python environments/caches and local settings.
+*.elf
+*.o
+*.bin
+*.BIN
+*.wav
+*.WAV
+*.mp3
+*.pdf
+*.zip
+*.pyc
+__pycache__/
+.venv/
+venv/
+.zig-cache/
+zig-out/
+.DS_Store
+._*
+.env
+.env.*
+.codex/
+.agents/
+/build/

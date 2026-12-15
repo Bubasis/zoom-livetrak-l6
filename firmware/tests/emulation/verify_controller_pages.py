@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""HIGH controller integration: real compiled hooks and native EQ/LED routines."""
+import sys,struct,json,hashlib,random,zlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT/'tools/firmware'),str(ROOT/'tools/device')]
+from unicorn import UC_HOOK_CODE
+from unicorn import arm_const as A
+from verify_stereo_aux import Rig,STACK
+from verify_pad_protocol import IMAGE,BIAS
+import build_stereo_only as build
+T=build.plan(ROOT/'src/capture/master/stereo-only.elf');P=T['pack'];N=P['names']
+CONFIG=0x80440dc8;PACKET=0x21020000;MAIN=PACKET+256;RECV=PACKET+512;LED=0x8062939c
+class Probe(Rig):
+ def __init__(self,patched=True):
+  super().__init__();self.events=[];self.sent=[];self.applies=[];self.keys={};self.patched=patched;self.saves=[]
+  j=P['jumps'];self.uc.mem_write(j['candidate_code_start'],P['code']);self.uc.mem_write(j['globals_start'],bytes(j['globals_end']-j['globals_start']))
+  if patched:
+   for p in T['patches']:
+    if p['adapter'] in ['cp_select','cp_ring','cp_midi_hook','health_parser','cp_reserved_clear','cp_draw']:self.uc.mem_write(p['site'],bytes.fromhex(p['patch']))
+  # RTOS receive/locks and DSP apply are fixtures. Original native setters,
+  # getters, pan/ring maps, full ring writer and select writer execute.
+  for at in [0x80076950,0x800763d8,0x80020690]:self.stub(at)
+  self.uc.hook_add(UC_HOOK_CODE,lambda u,a,n,x:self.saves.append(a),begin=0x80006ab8,end=0x80006ab8)
+  for addr in [0x80002878,0x80002968,0x80002ac0,0x800028d8,0x80002918,0x80002928,0x8003e840]:self.stub(addr)
+  self.stub(0x80002938,lambda u:self.applies.append([u.reg_read(r) for r in [A.UC_ARM_REG_R0,A.UC_ARM_REG_R1,A.UC_ARM_REG_R2,A.UC_ARM_REG_R3]]))
+  self.stub(0x80020ca0,self.post);self.stub(0x80031648,self.send)
+  self.stub(0x80008478,lambda u:u.reg_write(A.UC_ARM_REG_R0,self.keys.get(u.reg_read(A.UC_ARM_REG_R0),0)),return_value=None)
+  self.uc.mem_write(0x80629b60,b'\x02');self.put(N['mr_state'],0x21010000);self.put(N['mr_main_ready'],1001)
+  self.run(N['cp_init']);self.put(N['pc_loaded'],1);self.uc.mem_write(CONFIG+0x2310,b'\x00\x00');self.put(0x801f9050,10000)
+  # Distinct native HIGH values make accidental bank copying obvious.
+  for ch,lane in enumerate([0,1,2,4,6,8]):self.uc.mem_write(CONFIG+21*lane+2,bytes([10+15*ch]))
+ def put(self,a,v):self.uc.mem_write(a,struct.pack('<I',v))
+ def word(self,a):return struct.unpack('<I',self.raw(a,4))[0]
+ def stub(self,a,fn=None,return_value=0):
+  def h(u,pc,n,x):
+   if fn:fn(u)
+   if return_value is not None:u.reg_write(A.UC_ARM_REG_R0,return_value)
+   u.reg_write(A.UC_ARM_REG_PC,u.reg_read(A.UC_ARM_REG_LR))
+  self.uc.hook_add(UC_HOOK_CODE,h,begin=a,end=a)
+ def post(self,u):
+  self.events.append([u.reg_read(r) for r in [A.UC_ARM_REG_R0,A.UC_ARM_REG_R1,A.UC_ARM_REG_R2,A.UC_ARM_REG_R3]]+[self.word(u.reg_read(A.UC_ARM_REG_SP))])
+ def send(self,u):self.sent.append((self.raw(u.reg_read(A.UC_ARM_REG_R0),u.reg_read(A.UC_ARM_REG_R1)),u.reg_read(A.UC_ARM_REG_R2)))
+ def main(self,p):
+  self.uc.mem_write(MAIN,struct.pack('<5I',*p));self.run(N['mr_main_receive'],[MAIN]);return list(struct.unpack('<5I',self.raw(MAIN,20)))
+ def drain(self):
+  while self.events:
+   p=self.main(self.events.pop(0))
+   if p[0]==2 and 0x5c<=p[2]<0x5c+66:self.run(0x8003d390,[p[2]-0x5c,p[3]])
+ def query(self,op=0,page=0,args=(),token=1):
+  raw=bytes([240,82,0,0,111,11,2,token,op,page,*args,247]);self.uc.mem_write(PACKET,struct.pack('<I',len(raw))+raw)
+  self.run(0x800301f0,[PACKET]);self.drain();b=self.sent[-1][0]
+  assert b[:8]==bytes([240,82,0,0,110,11,2,token]) and b[-1]==247
+  assert len(b)==(65 if op==3 else 182) if page==127 else len(b)==30
+  return b
+ def midi(self,ch,cc,val):
+  self.uc.mem_write(RECV,struct.pack('<I',3)+bytes([176+ch,cc,val]));self.run(0x8002f490,[RECV]);self.drain()
+ def turn(self,ch,delta):
+  p=self.main([0,1,35+ch,delta&255,0])
+  if p[0]==0:
+   self.uc.mem_write(STACK,bytes(4));self.run(0x8003dc88,[ch,self.raw(CONFIG+0x2310,1)[0],0,delta&255])
+ def rings(self):return self.raw(LED+48*2,108)
+ def native(self):return self.raw(CONFIG,0x3000)
+results=[]
+def passed(name,**kw):results.append(dict(name=name,passed=True,**kw))
+p=Probe();s=Probe(False)
+assert p.raw(N['cp_mode'],9)==bytes(9) and p.raw(N['cp_value'],54)==bytes(54)
+assert p.raw(N['cp_cc'],54)==bytes(range(20,74))
+# Seed all native mixer families through the actual original MIDI dispatch.
+for pg in range(9):
+ for knob in range(6):p.run(0x8003d390,[pg*6+knob,20+pg*7+knob])
+native=p.native();s.uc.mem_write(CONFIG,native)
+for pg in range(9):
+ p.uc.mem_write(CONFIG+0x2310,bytes([pg]));s.uc.mem_write(CONFIG+0x2310,bytes([pg]))
+ p.run(0x8003fda8,[pg]);s.run(0x8003fda8,[pg]);assert p.rings()==s.rings(),pg
+ p.query(1,pg,[1]);assert p.raw(LED+2*(12+pg),2)==bytes([16,1])
+ before=p.native();applies=len(p.applies);p.sent.clear()
+ for knob in range(6):p.turn(knob,knob+1)
+ assert p.native()==before and len(p.applies)==applies
+ assert p.raw(N['cp_value']+6*pg,6)==bytes(range(1,7))
+ assert [x for x in p.sent if x[1]==1]==[(bytes([191,20+pg*6+k,k+1]),1) for k in range(6)]
+ p.query(1,pg,[0]);assert p.raw(LED+2*(12+pg),2)==bytes([16,0]);assert p.rings()==s.rings()
+passed('all9page rings/toggles and54physical controller outputs leave mixer untouched')
+# Incoming feedback while page inactive; no visible ring or native changes.
+for pg in range(9):
+ p.uc.mem_write(CONFIG+0x2310,bytes([pg]));p.query(1,pg,[0]);ring=p.rings();before=p.native();p.sent.clear()
+ for knob in range(6):p.midi(15,20+pg*6+knob,11+knob*20)
+ assert p.rings()==ring and p.native()==before and not p.sent
+ p.query(1,pg,[1]);assert p.raw(N['cp_value']+6*pg,6)==bytes([11,31,51,71,91,111])
+ p.query(1,pg,[0])
+passed('all54inactive controller values accept feedback without echo or native changes')
+# All requested information is readable in page and aggregate forms.
+b=p.query(0,127);assert b[10:19]==bytes(9) and b[19:73]==bytes([15]*54) and b[73:127]==bytes(range(20,74)) and b[127:181]==bytes([11,31,51,71,91,111]*9)
+v=p.query(3,127);assert v[10:64]==bytes([11,31,51,71,91,111]*9)
+for pg in range(9):
+ b=p.query(0,pg);assert b[9]==pg and b[10]==0 and b[11:17]==bytes([15]*6) and b[17:23]==bytes(range(20+6*pg,26+6*pg)) and b[23:29]==v[10+6*pg:16+6*pg]
+passed('perpage andaggregate SysEx report9modes54assignments54values')
+# Persistent remap must invoke stock save once, same assignment is no-op.
+pre=p.native();assert p.query(2,8,[5,14,99])[8]==0;assert len(p.saves)==1
+assert p.query(2,8,[5,14,99])[8]==0 and len(p.saves)==1
+store=CONFIG+0x391;record=p.raw(store,120);assert p.run(N['cp_record_valid'],[store])==1
+assert struct.unpack_from('<I',record,116)[0]==zlib.crc32(record[:116])
+# Native save copied the owned bytes into the stock persistent image.
+assert p.raw(0x804439a0+0xfa9,120)==record
+changed={i for i,(a,b) in enumerate(zip(pre,p.native())) if a!=b};assert changed and all(0x391<=i<0x409 for i in changed)
+# Simulate persisted bytes passing through the actual patched stock clear call.
+area=0x21030000
+p.uc.mem_write(area,record+b'X'*(1023-120));p.run(N['cp_reserved_clear'],[area,0,1023]);assert p.raw(area,120)==record and p.raw(area+120,903)==bytes(903)
+# First Main request after a reboot loads assignments, modes/values reset0.
+p.run(N['cp_init']);assert p.raw(N['cp_value'],54)==bytes(54) and p.raw(N['cp_mode'],9)==bytes(9)
+p.uc.mem_write(store,p.raw(area,120));b=p.query(0,8);assert b[16]==14 and b[22]==99 and b[10]==0 and b[23:29]==bytes(6)
+assert p.raw(CONFIG,0x391)==pre[:0x391]
+# Invalid/truncated/unknown record cannot survive stock sanitation.
+for k in [0,4,5,7,8,62,115,119]:
+ bad=bytearray(record);bad[k]^=1;p.uc.mem_write(area,bytes(bad)+b'X'*903);p.run(N['cp_reserved_clear'],[area,0,1023]);assert p.raw(area,1023)==bytes(1023)
+# A correct CRC alone is insufficient: unsupported fields/duplicates are rejected.
+for kind in ['channel','duplicate','version']:
+ bad=bytearray(record)
+ if kind=='channel':bad[8]=16
+ elif kind=='duplicate':bad[9]=bad[8];bad[63]=bad[62]
+ else:bad[4]=2
+ struct.pack_into('<I',bad,116,zlib.crc32(bad[:116]))
+ p.uc.mem_write(area,bytes(bad)+b'X'*903);p.run(N['cp_reserved_clear'],[area,0,1023]);assert p.raw(area,1023)==bytes(1023)
+passed('CRC assignments survive sanitation/copy/reboot model; native state unchanged; invalid records cleared')
+# Stock sanitizer's original CALL/return context, including following clears.
+# Enter at call site with r7=root and matching original frame; stop immediately after.
+root=0x21028000;p.uc.mem_write(root+0xfa9,record+b'X'*903)
+p.run(0x8002b9d2,[root+0xfa9,0,1023],end=0x8002b9d6)
+assert p.raw(root+0xfa9,120)==record and p.raw(root+0xfa9+120,903)==bytes(903)
+passed('actual patched reserved-clear call preserves return ABI and bounded owned region')
+# Page holds are independent, and AUX pair is reserved for existing stereo.
+p=Probe();p.main([2,0,0,0,0]);tick=20000
+for pg in range(9):
+ p.uc.mem_write(CONFIG+0x2310,bytes([pg]));p.keys={pg+12:1}
+ for now in range(tick,tick+1525,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+ assert p.raw(N['cp_mode']+pg,1)==b'\x01'
+ for now in range(tick+1525,tick+2025,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+ assert p.raw(N['cp_mode']+pg,1)==b'\x01'
+ p.keys={}
+ for now in range(tick+2050,tick+2125,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+ p.keys={pg+12:1}
+ for now in range(tick+2150,tick+3675,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+ assert p.raw(N['cp_mode']+pg,1)==b'\x00'
+ p.keys={}
+ for now in range(tick+3700,tick+3800,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+ tick+=4000
+p.uc.mem_write(CONFIG+0x2310,b'\x04');p.keys={16:1,17:1}
+for now in range(tick,tick+3000,25):p.put(0x801f9050,now);p.run(N['cp_poll']);p.drain()
+assert p.raw(N['cp_mode'],9)==bytes(9)
+passed('all9holds enter/exit once perhold and AUX1+AUX2 never toggles controller mode')
+# Cross-page duplicates rejected; native overlap rejected without save.
+assert p.query(2,1,[0,15,20])[8]==3
+p.uc.mem_write(CONFIG+0x32d,b'\x01');assert p.query(2,1,[0,0,1])[8]==3
+assert not p.saves
+# Malformed/truncated schema2 never queues a request or edits config.
+p.events.clear();raw=bytes([240,82,0,0,111,11,2,11,0,0,247]);before=p.native()
+for length in list(range(11))+[12,13,14,15,0xffffffff]:
+ p.uc.mem_write(PACKET,struct.pack('<I',length)+raw+bytes(30));assert p.run(N['cp_query'],[PACKET])==0
+for slot in [9,10,128,255]:
+ bad=bytearray(raw);bad[9]=slot;p.uc.mem_write(PACKET,struct.pack('<I',11)+bad);assert p.run(N['cp_query'],[PACKET])==0
+assert not p.events and p.native()==before
+passed('crosspage conflicts and malformed schema2 do not save or mutate')
+report=dict(passed=True,groups=len(results),results=results,firmware_sha256=hashlib.sha256((ROOT/'build/controller-pages/L6.BIN').read_bytes()).hexdigest(),limits=['ARM emulation; physical save/powercycle and USB still needed','DSP/RTOS fixtures; no flash erase/program emulated in reboot model'])
+(ROOT/'build/controller-pages/pages-tests.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=True,groups=len(results))))
