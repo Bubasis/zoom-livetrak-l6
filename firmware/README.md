@@ -17,6 +17,11 @@ provides the firmware patching toolchain, the stereo AUX send and the browser
 patcher. This firmware does not include that project's overdub chain or take
 history features. See [Credits](#licence-and-credits).
 
+> **Note (December 2026):** Zoom has replaced firmware v1.10 with v1.20 on its
+> support page, so v1.10 can no longer be downloaded there. This firmware still
+> needs v1.10; a version built on Zoom's v1.20 is in progress. If you already
+> have Zoom's `L6_v1.10_E.zip`, everything below still works.
+
 ## What it adds
 
 - **Custom sound-pad controls.** The four sound pads become:
