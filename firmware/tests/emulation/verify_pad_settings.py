@@ -26,12 +26,12 @@ for stereo in [0,1]:
  assert p.values(B+0x6218,2)==(-h.f32(gain),-h.f32(gain)) and p.f(B+0x60b4)==pad and p.f(B+0x6214)==master
 p.query(1);p.run(0x80002b98,[64,1]);assert p.f(B+0x60b4)==p.values(0x8008d918+4*63,1)[0] and p.values(B+0x6218,2)==(-1,-1)
 passed('knob ownership is pad-mode-only; custom mono/stereo AUX master and native pad volume')
-# All ten effect fields use native limits/storage; other4 rings dark and no MIDI controller messages.
+# All ten effect fields use native limits/storage; rings 3 and 4 dark and no MIDI controller messages.
 p=Probe();p.run(0x800324e8,[CFG]);p.uc.mem_write(N['cp_mode'],b'\x01'+bytes(8));before=p.raw(N['cp_value'],54)
 p.key(0,1);assert p.flag('pc_edit')==2
 for fx in range(5):
  p.uc.mem_write(CFG+0xe0,bytes([fx]));p.tick(25)
- for ch in range(2,6):assert p.raw(LED+2*(48+9*ch),18)==bytes(18)
+ for ch in range(2,4):assert p.raw(LED+2*(48+9*ch),18)==bytes(18)
  for param in range(2):
   lo=p.run(0x80005eb0,[fx,param,1]);hi=p.run(0x80005eb0,[fx,param,2]);assert hi>lo
   p.run(0x8003f570,[fx,param,lo]);p.main([0,1,35+param,1,0]);assert p.run(0x80006128,[fx,param,0])==lo+1
@@ -46,6 +46,22 @@ p.tap(1);assert p.raw(CFG+0x31e,1)==b'\x01' and p.led(45)==(16,0) and p.flag('pc
 p.tap(2);assert p.raw(CFG+0x31f,1)==b'\x01' and p.led(46)==(16,1) and p.raw(N['cp_mode'],9)==b'\x01'+bytes(8)
 p.key(0,0);assert p.flag('pc_edit')==0 and len(p.saves)==3
 passed('settings hold exposes2 native effect parameters across5 effects, tracks effect changes and isolates MIDI toggles')
+# Compare Settings rings with the real native ring writer at the expected level.
+p=Probe();p.key(0,1)
+def setting(ch,delta,want):
+ p.main([0,5,35+ch,delta&255,0])
+ assert p.raw(CFG+0x66d+(5 if ch==5 else 6),1)==bytes([want+(16 if ch==5 else 0)])
+ addr=LED+2*(48+9*ch);actual=p.raw(addr,18)
+ p.run(N['cp_ring_original'],[ch,0,p.raw(0x800a2a38+want*127//112,1)[0]])
+ assert actual==p.raw(addr,18)
+for ch in (4,5):
+ setting(ch,56,56);setting(ch,127,112);setting(ch,-128,0);setting(ch,127,112)
+assert not p.saves
+p.key(0,0);assert len(p.saves)==1
+p.key(0,1)
+for ch in (4,5):setting(ch,1,112)
+p.key(0,0);assert len(p.saves)==1
+passed('knob settings use native levels, clamp and save once on changed release')
 # First Reset press only arms; releasing modifier cancels, including later nested release.
 p=Probe();p.uc.mem_write(CFG+2,b'\x13');p.key(0,1);p.tap(3)
 assert p.flag('pc_reset_armed')==1 and p.led(47)==(16,1) and p.raw(CFG+2,1)==b'\x13' and p.flag('pc_house')==0
@@ -60,7 +76,8 @@ notes=b'\x11\x22\x33\x44';p.uc.mem_write(CFG+0x329,notes)
 scene_area=bytes((i*13+9)%256 for i in range(0x912));p.uc.mem_write(0x803309a0,scene_area);p.put(CFG+0x308,7)
 p.uc.mem_write(N['cp_cc'],bytes([80+i%40 for i in range(54)]));p.uc.mem_write(N['cp_value'],bytes([99])*54);p.uc.mem_write(N['cp_mode'],bytes([1])*9)
 p.put(N['pc_house'],1);p.run(0x80002b98,[90,1]);pad_gain=p.f(B+0x60b4);master_gain=p.f(B+0x6214)
-p.key(0,1);p.tap(3);p.tap(3)
+p.key(0,1);setting(4,32,32);setting(5,45,45);p.tap(3);p.tap(3)
+assert p.raw(CFG+0x672,2)==bytes([16,0])
 assert p.flag('pc_reset_armed')==0 and p.flag('pc_house')==p.flag('pc_saved')==p.flag('pc_native')==0 and p.flag('pc_edit')==2
 assert p.modes()==bytes(9) and p.raw(N['cp_cc'],54)==bytes(range(20,74)) and p.raw(N['cp_channel'],54)==bytes([15])*54 and p.raw(N['cp_value'],54)==bytes(54)
 assert p.run(N['sa_mode'])==0

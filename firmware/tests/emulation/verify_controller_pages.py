@@ -160,5 +160,58 @@ for slot in [9,10,128,255]:
  bad=bytearray(raw);bad[9]=slot;p.uc.mem_write(PACKET,struct.pack('<I',11)+bad);assert p.run(N['cp_query'],[PACKET])==0
 assert not p.events and p.native()==before
 passed('crosspage conflicts and malformed schema2 do not save or mutate')
+# Command 10 through the actual Editor parser, queue and Main dispatcher.
+def knobs(args=(),status=0,expected=None):
+ raw=bytes([240,82,0,0,111,16,1,42,int(bool(args)),*args,247])
+ p.uc.mem_write(PACKET,struct.pack('<I',len(raw))+raw)
+ count=len(p.sent);p.run(0x800305c8,[PACKET]);p.drain()
+ assert p.sent[count:]==[(bytes([240,82,0,0,110,16,1,42,status,*(args if expected is None else expected),247]),2)]
+p=Probe();legacy=p.query(0,127);knobs(expected=(0,0))
+knobs((8,27));knobs((8,27));knobs((113,1),3,(8,27));knobs((0,127),3,(8,27))
+assert len(p.saves)==1 and p.query(0,127)==legacy
+for session,version,token,body in [(1,1,42,[1,0,0]),(2,1,127,[0]),(2,2,42,[0]),(2,1,42,[2]),(2,1,42,[1,0])]:
+ p.uc.mem_write(0x80516b60,bytes([session]))
+ raw=bytes([240,82,0,0,111,16,version,token,*body,247])
+ p.uc.mem_write(PACKET,struct.pack('<I',len(raw))+raw)
+ assert not p.run(N['sa_query'],[PACKET]) and not p.events
+knobs(expected=(8,27));assert len(p.saves)==1
+record=p.raw(CONFIG+0x66d,12)
+assert record[:8]==b'L6KN'+bytes([1,24,27,0]) and struct.unpack('<I',record[8:])[0]==zlib.crc32(record[:8])
+persistent=0x803309a0+0xfa9
+assert p.raw(persistent+732,12)==record
+p.run(N['cp_reserved_clear'],[persistent,0,1023])
+p.uc.mem_write(store,p.raw(persistent,1023));p.run(N['cp_init']);knobs(expected=(8,27))
+bad=bytearray(record);bad[5]^=1
+p.uc.mem_write(store+732,bytes(bad));p.run(N['cp_init']);knobs(expected=(0,0))
+p.run(N['cp_reserved_clear'],[store,0,1023]);assert p.raw(store+732,12)==bytes(12)
+knobs((112,112))
+# Run the unpatched stock global initializer, including its +0x89 clear.
+p.run(0x8002c2f0,[CONFIG+0x308]);assert p.raw(store,1023)==bytes(1023)
+p.run(N['cp_init']);knobs(expected=(0,0))
+passed('knob Editor protocol, unchanged bank reply, native save, sanitation, reboot and factory clear')
+
+p=Probe();p.query(1,0,[1]);p.sent.clear()
+for delta in [1,2,-1,127,1,-128,-1,3]:p.turn(0,delta)
+assert p.sent==[(bytes([191,20,v]),1) for v in [1,3,2,127,0,3]]
+knobs((8,0))
+for k in range(1,61):
+ p.turn(1,1);assert p.raw(N['cp_value']+1,1)==bytes([3*k//2])
+p.turn(1,1);p.turn(1,-1);assert p.raw(N['cp_value']+1,1)==bytes([90])
+for start,direction,end in [(126,1,127),(1,-1,0)]:
+ p.midi(15,22,start);p.turn(2,direction)
+ assert p.raw(N['cp_value']+2,1)==bytes([end]) and p.raw(N['remainder16']+2,1)==bytes(1)
+knobs((112,0));p.turn(3,1);p.turn(3,6);assert p.raw(N['cp_value']+3,1)==bytes([40])
+passed('legacy exact CCs, fractional averaging, reversal, endpoint residuals and scaled multi-count cap')
+p=Probe();p.query(1,0,[1]);knobs((0,112))
+def timed_turn(t,ch,want):
+ p.put(0x800e6060,t);p.turn(ch,1)
+ assert p.raw(N['cp_value']+ch,1)==bytes([want]),(t,ch,want)
+timed_turn(0,0,1);timed_turn(10,0,9);timed_turn(25,0,17)
+timed_turn(82,1,1);timed_turn(85,0,22);timed_turn(87,1,9)
+timed_turn(205,0,23);timed_turn(326,0,24)
+knobs((112,112));timed_turn(327,0,56)
+knobs((0,0));timed_turn(328,0,57)
+knobs((0,56));timed_turn(0xfffffff8,2,1);timed_turn(4,2,5);timed_turn(14,2,10)
+passed('per-knob ramp, first event, fast and slow boundaries, interpolation, cap and tick wrap')
 report=dict(passed=True,groups=len(results),results=results,firmware_sha256=hashlib.sha256((ROOT/'build/controller-pages/L6.BIN').read_bytes()).hexdigest(),limits=['ARM emulation; physical save/powercycle and USB still needed','DSP/RTOS fixtures; no flash erase/program emulated in reboot model'])
 (ROOT/'build/controller-pages/pages-tests.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=True,groups=len(results))))

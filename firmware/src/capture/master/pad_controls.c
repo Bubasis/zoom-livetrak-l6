@@ -26,7 +26,7 @@ KEEP uint32_t pc_native,pc_house,pc_edit,pc_aux,pc_saved,pc_loaded;
 static uint32_t down,cancel,chord,started,last_tick,confirm_until,pending,sent,pressed_at[4];
 static uint32_t tick_posted,nested;
 KEEP uint32_t pc_reset_armed;
-static uint32_t fx_seen,fx_dirty,fx_old[3];
+static uint32_t fx_seen,settings_dirty,fx_old[3];
 static uint8_t native_led[8];
 static void fx_turn(uint32_t,int32_t);
 static void fx_follow(void);
@@ -38,7 +38,7 @@ KEEP uint32_t pc_custom(void){return !pc_native && !!LD(&mr_state);}
 KEEP uint32_t pc_muted(void){return pc_house;}
 KEEP uint32_t pc_overlay(void){return pc_edit;}
 KEEP uint32_t pc_point(uint32_t ch){return ch<6?GET_POINT(lanes[ch],pc_aux):0;}
-KEEP void pc_init(void){sc_init();pc_native=pc_house=pc_edit=pc_aux=pc_saved=pc_loaded=0;down=cancel=chord=pending=sent=confirm_until=nested=pc_reset_armed=fx_seen=fx_dirty=0;}
+KEEP void pc_init(void){sc_init();pc_native=pc_house=pc_edit=pc_aux=pc_saved=pc_loaded=0;down=cancel=chord=pending=sent=confirm_until=nested=pc_reset_armed=fx_seen=settings_dirty=0;}
 static void load(void){if(pc_loaded || !LD(&mr_state))return;pc_native=pc_record_valid(STORE)?STORE[4]:0;pc_loaded=1;am_mode_changed();am_refresh(1);}
 static uint32_t active(void){uint32_t mask=0;for(uint32_t i=0;i<9;i++)if(cp_mode[i])mask|=1u<<i;return mask;}
 static void page_set(uint32_t mask){for(uint32_t i=0;i<9;i++)cp_mode[i]=(uint8_t)((mask>>i)&1);if(VIEW<9){DRAW(VIEW);((void(*)(uint32_t,uint32_t))0x80007669u)(VIEW,1);}}
@@ -69,7 +69,7 @@ KEEP void pc_pad_led(uint32_t pad,uint32_t mode,uint32_t level){
  pc_pad_original(pad,mode,level);
  if(pad<4){native_led[2*pad]=LED(44+pad)[0];native_led[2*pad+1]=LED(44+pad)[1];if(pc_custom() && pc_loaded)pc_refresh();}
 }
-static void edit_end(void){if(!pc_edit)return;if(pc_edit==2 && fx_dirty){fx_dirty=0;SAVE();}pc_edit=0;pc_reset_armed=0;fx_seen=0;if(VIEW<9){DRAW(VIEW);for(uint32_t i=0;i<9;i++)((void(*)(uint32_t,uint32_t))0x80007669u)(i,i==VIEW);} }
+static void edit_end(void){if(!pc_edit)return;if(pc_edit==2 && settings_dirty){settings_dirty=0;SAVE();}pc_edit=0;pc_reset_armed=0;fx_seen=0;if(VIEW<9){DRAW(VIEW);for(uint32_t i=0;i<9;i++)((void(*)(uint32_t,uint32_t))0x80007669u)(i,i==VIEW);} }
 static uint32_t set_native(uint32_t native){
  if(native>1)return 3;if(panel_recording())return 1;
  if(native==pc_native)return 0;
@@ -94,11 +94,14 @@ KEEP void pc_ring_overlay(uint32_t ch){
  if(ch<2){uint32_t f=effect();int32_t lo=FX_RANGE(f,ch,1),hi=FX_RANGE(f,ch,2),v=FX_VALUE(f,ch,0);
   if(v<lo)v=lo;if(v>hi)v=hi;uint32_t norm=hi>lo?(uint32_t)(v-lo)*127u/(uint32_t)(hi-lo):0;
   cp_ring_original(ch,0,((const uint8_t*)0x800a2a38u)[norm]);
+ }else if(ch>=4){
+  uint32_t norm=cp_knob_setting(ch)*127u/112u;
+  cp_ring_original(ch,0,((const uint8_t*)0x800a2a38u)[norm]);
  }else{LOCK(W(0x80333840u),0xffffffffu);for(uint32_t i=0;i<9;i++)write_led(48+9*ch+i,0,0);UNLOCK(W(0x80333840u),0,0,0);}
 }
 static void fx_turn(uint32_t param,int32_t delta){
  uint32_t f=effect();int32_t old=FX_VALUE(f,param,0),v=old+delta,lo=FX_RANGE(f,param,1),hi=FX_RANGE(f,param,2);
- if(v<lo)v=lo;if(v>hi)v=hi;if(v!=old){FX_SET(f,param,v);fx_dirty=1;}
+ if(v<lo)v=lo;if(v>hi)v=hi;if(v!=old){FX_SET(f,param,v);settings_dirty=1;}
 }
 static void fx_follow(void){
  uint32_t f=effect(),a=(uint32_t)FX_VALUE(f,0,0),b=(uint32_t)FX_VALUE(f,1,0);
@@ -107,7 +110,7 @@ static void fx_follow(void){
  }
 }
 KEEP void pc_reset(void){
- pc_reset_armed=0;if(panel_recording())return;fx_dirty=0;
+ pc_reset_armed=0;if(panel_recording())return;settings_dirty=0;
  /* Initialize only the native mixer record, never global scenes, pad state,
   * file assignments or physical shared-knob positions. Apply captured FX. */
  ((void(*)(void*))0x800324e9u)((void*)CONFIG);
@@ -218,7 +221,7 @@ KEEP void pc_handle(uint32_t*p){
  if(pc_edit){
   if(id>=12 && id<=20){if(pc_edit==1 && sub==0 && (id==16 || id==17)){pc_aux=id-16;if(VIEW<9)DRAW(VIEW);}p[0]=3;p[1]=0;pc_refresh();return;}
   if(id>=35 && id<41){int32_t delta=(int8_t)p[3];uint32_t ch=id-35;
-   if(pc_edit==2){if(ch<2 && delta)fx_turn(ch,delta);}
+   if(pc_edit==2){if(ch<2 && delta)fx_turn(ch,delta);else if(ch>=4 && cp_knob_edit(ch,delta))settings_dirty=1;}
    else if(delta && pc_point(ch)!=(uint32_t)(delta>0)){SET_POINT(ch,pc_aux,delta>0);SAVE();}
    if(VIEW<9)DRAW(VIEW);p[0]=3;p[1]=0;return;}
  }

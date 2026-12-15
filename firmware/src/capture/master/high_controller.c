@@ -44,20 +44,83 @@ KEEP uint32_t cp_record_valid(const volatile uint8_t *p) {
     }
     return 1;
 }
+/* 120 assignment + 12 pad + 3*200 scene bytes precede L6KN.
+ * CONFIG+0x66d..0x678 is inside the stock +0x391..0x78f clear. */
+#define KNOB_OFFSET 732u
+#define KNOB_EVENT 0x4c364b4eu
+#define FAST_MS 15u
+#define SLOW_MS 120u
+static uint8_t sensitivity,ramp;
+static uint32_t last_tick[KNOBS];
+static int8_t remainder16[KNOBS];
+static uint8_t timed[KNOBS];
+
+static int knob_valid(const volatile uint8_t *p) {
+    return get32(p)==0x4e4b364cu && p[4]==1 && p[5]>=16 && p[5]<=128 &&
+           p[6]<=112 && !p[7] && get32(p+8)==cp_crc(p,8);
+}
+static void knob_init(void) {
+    sensitivity=16;ramp=0;
+    for(uint32_t i=0;i<KNOBS;i++){timed[i]=0;remainder16[i]=0;}
+}
+static void knob_store(void) {
+    volatile uint8_t *p=STORE+KNOB_OFFSET;
+    put32(p,0x4e4b364cu);p[4]=1;p[5]=sensitivity;p[6]=ramp;p[7]=0;
+    put32(p+8,cp_crc(p,8));
+}
+/* Panel edits and Editor sets share the record but request saves separately. */
+static uint32_t knob_set(uint32_t s,uint32_t r) {
+    if(sensitivity==s && ramp==r)return 0;
+    sensitivity=s;ramp=r;knob_store();
+    for(uint32_t i=0;i<KNOBS;i++)remainder16[i]=0;
+    return 1;
+}
+static void load(void);
+uint32_t cp_knob_setting(uint32_t ch) {
+    load();return ch==5?sensitivity-16u:ramp;
+}
+uint32_t cp_knob_edit(uint32_t ch,int32_t delta) {
+    int32_t v=(int32_t)cp_knob_setting(ch)+delta;
+    if(v<0)v=0;if(v>112)v=112;
+    return ch==5?knob_set(v+16,ramp):knob_set(sensitivity,v);
+}
+/* PANEL batches signed counts. Interpolate the extra gain from ramp/16
+ * to zero, rounding once to a sixteenth. Unsigned elapsed handles wrap. */
+static int32_t knob_step(uint32_t i,int32_t d) {
+    if(!d)return 0;
+    uint32_t now=TICKS,dt=now-last_tick[i];
+    if(!timed[i])dt=SLOW_MS;
+    timed[i]=1;last_tick[i]=now;
+    if(sensitivity==16 && !ramp)return d;
+    uint32_t step=(uint32_t)(d<0?-d:d)*sensitivity;
+    if(ramp && dt<SLOW_MS) {
+        if(dt<FAST_MS)dt=FAST_MS;
+        const uint32_t denom=16*(SLOW_MS-FAST_MS);
+        step+=(step*ramp*(SLOW_MS-dt)+denom/2)/denom;
+    }
+    if(step>32*16)step=32*16;
+    int32_t rem=remainder16[i];
+    if((rem<0)!=(d<0))rem=0;
+    int32_t total=rem+(d<0?-(int32_t)step:(int32_t)step);
+    remainder16[i]=total%16;
+    return total/16;
+}
 /* Replaces only the stock reserved-byte clear at 0x8002bd82. It remains a
  * clear for every unknown/corrupt record. Valid owned bytes survive; the
  * rest of the original1023-byte reserved region is always cleared. */
 KEEP void cp_reserved_clear(uint8_t *p,uint32_t value,uint32_t size) {
     uint32_t owned=size==0x3ffu && !value;
     uint32_t a=owned && cp_record_valid(p),b=owned && pc_record_valid(p+STORE_SIZE),mask=0;
+    uint32_t knobs=owned && knob_valid(p+KNOB_OFFSET);
     if(owned)for(uint32_t s=0;s<3;s++)if(sc_record_valid(p+132+200*s,s))mask|=1u<<s;
     for(uint32_t i=0;i<size;i++){
-        uint32_t extra=i>=132 && i<732 && (mask&(1u<<((i-132)/200)));
+        if(knobs && i>=KNOB_OFFSET && i<KNOB_OFFSET+12)continue;
+        uint32_t extra=i>=132 && i<KNOB_OFFSET && (mask&(1u<<((i-132)/200)));
         if(!(a && i<STORE_SIZE) && !(b && i>=STORE_SIZE && i<STORE_SIZE+12) && !extra)p[i]=(uint8_t)value;
     }
 }
 KEEP void cp_init(void) {
-    loaded=0;holding=fired=up=0;pc_init();
+    loaded=0;holding=fired=up=0;knob_init();pc_init();
     for(uint32_t i=0;i<9;i++)cp_mode[i]=0;
     /* Default bank uses CC20–73 on MIDI16, unique across every page. */
     for(uint32_t i=0;i<54;i++){cp_cc[i]=(uint8_t)(20+i);cp_channel[i]=15;cp_value[i]=0;}
@@ -66,6 +129,7 @@ static void load(void) {
     if(loaded || !available())return;
     /* First Main receive occurs after stock configuration load/validation. */
     if(cp_record_valid(STORE))for(uint32_t i=0;i<54;i++){cp_channel[i]=STORE[8+i];cp_cc[i]=STORE[62+i];}
+    if(knob_valid(STORE+KNOB_OFFSET)){sensitivity=STORE[KNOB_OFFSET+5];ramp=STORE[KNOB_OFFSET+6];}
     loaded=1;
 }
 KEEP void cp_store_assignments(void) {
@@ -77,7 +141,7 @@ KEEP void cp_store_assignments(void) {
 }
 static void persist(void){cp_store_assignments();SAVE();}
 KEEP void cp_defaults(void) {
-    holding=fired=up=0;loaded=1;
+    holding=fired=up=0;loaded=1;knob_init();knob_store();
     for(uint32_t i=0;i<9;i++)cp_mode[i]=0;
     for(uint32_t i=0;i<54;i++){cp_channel[i]=15;cp_cc[i]=(uint8_t)(20+i);cp_value[i]=0;}
     persist();
@@ -143,9 +207,16 @@ static void reply(uint32_t token,uint32_t status,uint32_t page,uint32_t op) {
 }
 KEEP uint32_t cp_query(const uint8_t *packet) {
     uint32_t len=*(const uint32_t*)packet;
-    if(len!=11 && len!=12 && len!=14)return 0;
+    if(len!=10 && len!=11 && len!=12 && len!=14)return 0;
     const uint8_t *p=packet+4;
-    if(p[0]!=240 || p[1]!=82 || p[2] || p[3] || p[4]!=111 || p[5]!=11 || p[6]!=2 || p[7]>=127 || p[len-1]!=247 || SESSION!=2)return 0;
+    if(p[0]!=240 || p[1]!=82 || p[2] || p[3] || p[4]!=111 || p[7]>=127 || p[len-1]!=247 || SESSION!=2)return 0;
+    if(p[5]==16 && p[6]==1) {
+        if(!((len==10 && !p[8]) || (len==12 && p[8]==1)))return 0;
+        uint32_t ipsr;__asm__ volatile("mrs %0,ipsr":"=r"(ipsr));if(ipsr)return 0;
+        POST(3,KNOB_EVENT,p[7]|(uint32_t)p[8]<<8,p[8]?p[9]|(uint32_t)p[10]<<8:0,0);
+        return 1;
+    }
+    if(len==10 || p[5]!=11 || p[6]!=2)return 0;
     uint32_t op=p[8],page=p[9],a=0,b=0;
     if(op==0 || op==3){if(len!=11 || (page>=9 && page!=127) || (op==3 && page!=127))return 0;}
     else if(op==1){if(len!=12 || page>=9 || p[10]>1)return 0;a=p[10];}
@@ -166,7 +237,8 @@ KEEP uint32_t cp_midi(const uint8_t *packet) {
 KEEP void cp_handle(uint32_t *p) {
     load();uint32_t page=VIEW;
     if(p[0]==0 && p[2]>=35 && p[2]<41 && page<9 && cp_mode[page] && available()) {
-        uint32_t i=page*6+p[2]-35;int32_t v=cp_value[i]+(int8_t)p[3];
+        uint32_t i=page*6+p[2]-35;int32_t v=cp_value[i]+knob_step(i,(int8_t)p[3]);
+        if(v<=0 || v>=127)remainder16[i]=0;
         if(v<0)v=0;if(v>127)v=127;
         if(v!=cp_value[i]) {
             cp_value[i]=(uint8_t)v;redraw(page);
@@ -182,6 +254,15 @@ KEEP void cp_handle(uint32_t *p) {
             cp_value[i]=(uint8_t)value;if(cp_mode[i/6])redraw(i/6);
         }
         return;
+    }
+    if(p[1]==KNOB_EVENT && SESSION==2) {
+        uint32_t token=p[2]&255,op=p[2]>>8,s=p[3]&255,r=p[3]>>8,status=0;
+        if(token>=127 || op>1)return;
+        if(!available())status=2;
+        else if(op && (s>112 || r>112))status=3;
+        else if(op && knob_set(s+16,r)){SAVE();if(pc_overlay()==2 && page<9)DRAW(page);}
+        const uint8_t out[]={240,82,0,0,110,16,1,token,status,sensitivity-16,ramp,247};
+        SEND(out,sizeof(out),2);return;
     }
     if(p[1]==CP_EVENT && SESSION==2) {
         uint32_t token=p[2]&255,op=(p[2]>>8)&255,pg=(p[2]>>16)&255,a=p[2]>>24,status=0;

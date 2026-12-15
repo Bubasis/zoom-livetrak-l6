@@ -21,8 +21,9 @@ history features. See [Credits](#licence-and-credits).
 ## What it adds
 
 - **Custom sound-pad controls.** The four sound pads become:
-  1. **Settings** (hold): effect parameters on encoders 1–2, Mixer Control via
-     MIDI on/off, MIDI Out/Thru, and Reset.
+  1. **Settings** (hold): effect parameters on encoders 1–2, controller knob
+     ramp and sensitivity on encoders 5–6, Mixer Control via MIDI on/off,
+     MIDI Out/Thru, and Reset.
   2. **AUX Send Point** (hold): set each channel's AUX 1/AUX 2 send to pre or
      post fader with its encoder.
   3. **Mixer/Controller**: return all controller pages to mixer, or bring back
@@ -37,7 +38,8 @@ history features. See [Credits](#licence-and-credits).
 - **MIDI controller pages.** Hold any encoder page button (HIGH, FREQ, MID,
   LOW, AUX 1, AUX 2, EFX, PAN, LEVEL) for 1.5 seconds to turn that page into
   six MIDI controller knobs: up to 54 assignable controls, each with its own
-  channel and CC.
+  channel and CC. Knob sensitivity (1× to 8×) and a ramp that speeds up fast
+  turns are adjustable from the Settings pad.
 - **Extended scenes A/B/C.** Scenes also save stereo AUX, MIDI settings,
   controller assignments and controller pages. A short press arms a scene and
   a second press within five seconds recalls it, so a stray tap can't change
@@ -107,7 +109,7 @@ Quick start; the [cheat sheet](docs/cheat-sheet.md) has the details.
 |---|---|
 | Hold **AUX 1 + AUX 2** for 1.5 s | Switch between two mono AUX sends and one stereo send |
 | Hold a **page button** for 1.5 s | Switch that page between mixer and MIDI controller |
-| Hold **pad 1** | Settings: encoders 1–2 edit the selected effect; pad 2 = MIDI control, pad 3 = Out/Thru, pad 4 twice = Reset |
+| Hold **pad 1** | Settings: encoders 1–2 edit the selected effect, encoder 5 = controller ramp, encoder 6 = controller sensitivity; pad 2 = MIDI control, pad 3 = Out/Thru, pad 4 twice = Reset |
 | Hold **pad 2** | AUX send points: pick AUX 1/2, turn a channel encoder left for pre, right for post |
 | Press **pad 3** | All controller pages back to mixer, or restore them |
 | Press **pad 4** | AUX Mute on/off |

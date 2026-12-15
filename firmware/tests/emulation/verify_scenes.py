@@ -38,6 +38,7 @@ class SceneProbe(Probe):
 results=[]
 def passed(s):results.append(s)
 p=SceneProbe();saved=[]
+p.run(N['cp_knob_edit'],[5,8]);knob_record=p.raw(CFG+0x66d,12)
 for i in range(3):
  p.profile(i);mix=p.raw(CFG,0x306);extra=p.extras();p.hold_scene(i)
  rec=p.raw(RECORD+SIZE*i,SIZE)
@@ -45,8 +46,10 @@ for i in range(3):
  assert p.run(N['sc_record_valid'],[RECORD+SIZE*i,i])==1 and struct.unpack('<I',rec[196:])[0]==zlib.crc32(rec[:196])
  assert struct.unpack('<I',rec[8:12])[0]==zlib.crc32(mix) and p.raw(0x800e5bf1+i,1)==b'\x00'
  assert not p.flag('sc_armed')
+ assert p.raw(CFG+0x66d,12)==knob_record
  saved.append((mix,extra,rec))
 passed('all3 physical hold saves native scene and CRC-bound companion before native save request; release never arms/recalls')
+p.run(N['cp_knob_edit'],[4,44]);knob_record=p.raw(CFG+0x66d,12)
 # Recall restores agreed extras; excludes House Mute,pad mode/pad data and controller values.
 pad_data=bytes((i*7+31)%256 for i in range(0xc34));p.uc.mem_write(CFG+0x798,pad_data);notes=b'\x01\x02\x03\x04';p.uc.mem_write(CFG+0x329,notes)
 for native in [0,1]:
@@ -59,6 +62,7 @@ for native in [0,1]:
    before_native=p.raw(CFG+0x391+120,12);p.requests.clear();p.tap_scene(slot)
    assert p.flag('sc_armed')==slot+1 and p.raw(CFG+2,1)==b'\x11' and p.led(29+slot)==(16,1)
    p.tap_scene(slot);assert not p.flag('sc_armed') and p.raw(CFG,0x306)==saved[slot][0] and p.extras()==saved[slot][1]
+   assert p.raw(CFG+0x66d,12)==knob_record
    assert p.flag('pc_native')==native and p.flag('pc_house')==house and p.raw(CFG+0x391+120,12)==before_native
    assert p.raw(CFG+0x798,0xc34)==pad_data and p.raw(CFG+0x329,4)==notes and p.raw(N['cp_value'],54)==values
    assert p.led(29+slot)==(16,0)
@@ -91,8 +95,10 @@ passed('single native MIDI Program Change recalls immediately through real MIDI 
 # Global save/load model and sanitizer preserve3 independent records, not transient modes.
 p=SceneProbe()
 for i in range(3):p.profile(i);p.hold_scene(i)
+p.run(N['cp_knob_edit'],[5,38]);p.run(N['cp_knob_edit'],[4,72])
 p.query(1);p.put(N['pc_house'],1);p.run(0x8002c198,[CFG+0x308]);image=p.raw(PERSIST,0x17c4)
 q=SceneProbe();q.uc.mem_write(PERSIST,image);q.run(0x8002baa0,[PERSIST]);q.run(0x8002bf48,[CFG+0x308]);q.run(N['cp_init']);q.main([3,0,0,0,0])
+assert q.raw(CFG+0x66d,12)==p.raw(CFG+0x66d,12) and q.raw(CFG+0x672,2)==bytes([54,72])
 assert q.flag('pc_native')==1 and q.flag('pc_house')==0 and q.modes()==bytes(9) and q.flag('pc_saved')==0
 for i in range(3):assert q.run(N['sc_record_valid'],[RECORD+SIZE*i,i])==1
 q.run(0x8003e7d8,[2]);assert q.modes()==bytes([0,0,1,0,0,0,0,0,1]) and q.flag('pc_native')==1 and not q.flag('pc_house')

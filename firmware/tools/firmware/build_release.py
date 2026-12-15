@@ -21,7 +21,7 @@ from build_stereo_only import build,plan,main as build_and_report
 import recipe as recipes
 
 VERSION='2.0.0'
-PINNED='7981ca844c96a66cfb18f1f9b39a871c05ed33792be94b8eb8e678be0796ec84'
+PINNED='88b9e14c8c5f854d81e72e2c47daad0738000c05f46f9c65cc1b6de4bfe45857'
 
 def main():
     a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)

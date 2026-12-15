@@ -10,7 +10,7 @@ Pads are listed from top to bottom.
 
 | Pad | Action | Indication |
 |---|---|---|
-| **1 — Settings** | Hold for effect parameters, MIDI switches and Reset | Off when idle; lit while held |
+| **1 — Settings** | Hold for effects, controller knobs, MIDI switches and Reset | Off when idle; lit while held |
 | **2 — AUX Send Point** | Hold to edit pre/post-fader send points | Off when idle; lit while held |
 | **3 — Mixer/Controller** | Return all controller pages to mixer, or restore the remembered pages | Dim in mixer; blinking if any controller page is active |
 | **4 — AUX Mute** | Toggle mute for both AUX outputs | Steady when off; blinking when muted |
@@ -23,7 +23,9 @@ Pads are listed from top to bottom.
 |---|---|
 | Encoder 1 | Selected effect’s first parameter |
 | Encoder 2 | Selected effect’s second parameter |
-| Encoders 3–6 | Inactive; rings off |
+| Encoders 3–4 | Inactive, rings off |
+| Encoder 5 | Controller ramp, from Off to maximum |
+| Encoder 6 | Controller sensitivity, from 1× to 8× |
 | Pad 2 | Toggle Mixer Control via MIDI: **solid = off; blinking = on** |
 | Pad 3 | Toggle MIDI Out mode: **solid = Out; blinking = Thru** |
 | Pad 4 | First press arms Reset and blinks; second press performs Reset |
@@ -37,6 +39,12 @@ Pads are listed from top to bottom.
 | Echo | Time | Repeat |
 
 SEL still selects the effect. Encoders 1–2 follow that selection. Switching with SEL retains the edits for the effect you leave; the persistent save is requested when you release Pad 1. Pad 1 stays lit while held. Pad 4 is off until Reset is armed. Page buttons retain their current indication.
+
+**Sensitivity** sets how far all 54 controller knobs move per count. Each step adds 1/16×. At 1.5×, consecutive single counts move the value by 1, then 2, then 1, then 2.
+
+**Ramp** adds speed when you turn the same knob quickly. At maximum it multiplies the step by 8 for turns 15 ms apart or faster. The boost fades to zero at 120 ms. Scaled turns move at most 32 MIDI values per event. At 1× with ramp Off, turns use the original count unchanged.
+
+Both rings show the full adjustment range. Release Pad 1 to save changes. These settings apply only to physical controller turns. Mixer controls and incoming MIDI values work as before.
 
 **Release Pad 1 to cancel an armed reset.** Reset is unavailable while recording or the recorder is busy.
 
@@ -100,19 +108,19 @@ The selected saved scene is bright and steady; other saved scenes are dim and st
 
 **Scene scope:** native mixer controls, input modes, AUX send points, effects, stereo AUX mode, mixer MIDI channel/control-enable/Out–Thru/CC assignments, controller assignments, and active/remembered controller pages.
 
-**Scenes leave AUX Mute, native/custom pad mode, native Sound Pad settings and controller feedback values untouched.** Erasing a scene does not change the current mix.
+**Scenes leave AUX Mute, native/custom pad mode, native Sound Pad settings, controller sensitivity, ramp and controller feedback values untouched.** Erasing a scene does not change the current mix.
 
 Re-save older scenes to include the extra settings. Until then, they recall their native mixer settings and leave the extra settings as currently configured.
 
 ## Reset and reboot
 
-**Reset:** hold Pad 1, press Pad 4 twice. Returns channel levels/sends to zero, EQ/pan to center, AUX points to Post, effects to the captured baseline, and MIDI/system settings to that baseline. Stereo AUX and AUX Mute turn off; controller pages return to mixer, with no remembered set and values zero. Controller assignments return to **channel 16 / CC20–73**.
+**Reset:** hold Pad 1, press Pad 4 twice. Returns channel levels/sends to zero, EQ/pan to center, AUX points to Post, effects to the captured baseline, and MIDI/system settings to that baseline. Stereo AUX and AUX Mute turn off; controller pages return to mixer, with no remembered set and values zero. Controller assignments return to **channel 16 / CC20–73**. Controller sensitivity returns to **1×** and ramp to **Off**.
 
 Reset preserves native Sound Pad settings, note/file assignments, samples and saved scenes.
 
 | Survives reboot | Starts fresh after reboot |
 |---|---|
-| Stereo AUX, send points, MIDI assignments/settings, native/custom pad choice, saved scenes | AUX Mute off; all controller pages in mixer; remembered page set empty; controller values zero |
+| Stereo AUX, send points, MIDI assignments/settings, native/custom pad choice, controller sensitivity and ramp, saved scenes | AUX Mute off; all controller pages in mixer; remembered page set empty; controller values zero |
 
 Allow about 15 seconds after saved-setting changes before powering off. Saved scenes can restore their controller selections when recalled.
 
@@ -276,3 +284,15 @@ Set remembered selection: `F0 52 00 00 6F 0F 01 tt 01 r0 r1 F7`.
 Reply (14 bytes): `F0 52 00 00 6E 0F 01 tt ss a0 a1 r0 r1 F7`.
 Masks use page bits 0-8; mask = low + 128 times high. Low 00-7F, high 00-03. Success 00.
 Setting the selection while all pages are in mixer preserves mixer view; the hardware toggle restores that selection. If any page is a controller, apply the new selection immediately. Empty selection returns all pages to mixer. Mixer positions and controller values are unchanged; this does not persist selection across reboot.
+
+### Controller knob sensitivity and ramp — command 10, version 01
+
+```text
+Query: F0 52 00 00 6F 10 01 tt 00 F7
+Set:   F0 52 00 00 6F 10 01 tt 01 ss rr F7
+Reply: F0 52 00 00 6E 10 01 tt status ss rr F7
+```
+
+Both data bytes range from **00 to 70** (0–112 decimal). Sensitivity is 1× plus `ss` sixteenths, so **08** gives 1.5× and **70** gives 8×. Ramp `rr` runs from **00** (Off) to **70** (maximum).
+
+A successful set returns **00** and requests a save only when a value changes. If either byte exceeds **70**, status **03** leaves both settings unchanged. The 12-byte reply includes the current settings.
