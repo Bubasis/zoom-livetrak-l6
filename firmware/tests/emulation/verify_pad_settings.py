@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Current settings-layer contract, native parameter writes and reset preservation."""
 from pad_settings_fixture import *
+DEFAULT_CC=bytes([*range(20,32),*range(33,38),*range(39,64),*range(85,91),*range(107,113)])
+
 results=[]
 def passed(name):results.append(name)
 p=Probe();p.run(N['pc_refresh']);assert p.led(44)==(0,0) and p.led(45)==(0,0) and p.led(46)==(2,0)
@@ -79,7 +81,7 @@ p.put(N['pc_house'],1);p.run(0x80002b98,[90,1]);pad_gain=p.f(B+0x60b4);master_ga
 p.key(0,1);setting(4,32,32);setting(5,45,45);p.tap(3);p.tap(3)
 assert p.raw(CFG+0x672,2)==bytes([16,0])
 assert p.flag('pc_reset_armed')==0 and p.flag('pc_house')==p.flag('pc_saved')==p.flag('pc_native')==0 and p.flag('pc_edit')==2
-assert p.modes()==bytes(9) and p.raw(N['cp_cc'],54)==bytes(range(20,74)) and p.raw(N['cp_channel'],54)==bytes([15])*54 and p.raw(N['cp_value'],54)==bytes(54)
+assert p.modes()==bytes(9) and p.raw(N['cp_cc'],54)==DEFAULT_CC and p.raw(N['cp_channel'],54)==bytes([15])*54 and p.raw(N['cp_value'],54)==bytes(54)
 assert p.run(N['sa_mode'])==0
 for ch,lane in enumerate([0,1,2,4,6,8]):
  for at,args,v in [(0x80006038,[lane,0],64),(0x80006038,[lane,1],64),(0x80006038,[lane,2],64),(0x80006020,[lane,1],64),(0x800060b8,[lane],64),(0x80005fd0,[lane],0),(0x80005fe0,[lane],0),(0x80005fa0,[lane,0],0),(0x80005fa0,[lane,1],0),(0x80005ff0,[lane,0],0),(0x80005f88,[lane,0],1),(0x80005f88,[lane,1],1)]:assert p.run(at,args)==v,(hex(at),args)

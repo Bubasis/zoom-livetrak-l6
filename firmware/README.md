@@ -3,7 +3,7 @@
 Unofficial firmware for the original **Zoom LiveTrak L6** (not the L6max).
 It keeps everything the L6 normally does and adds performance controls:
 custom sound-pad controls, a stereo AUX send, nine MIDI controller pages,
-extended scenes and new Editor-port MIDI messages. Version **2.0.0**, made
+extended scenes and new Editor-port MIDI messages. Version **2.0.1**, made
 from Zoom's own firmware **v1.20** (Zoom's current release).
 Version 1.0.0 was built on Zoom's v1.10, which Zoom no longer offers.
 
@@ -53,7 +53,7 @@ The full reference, including every gesture, LED meaning, default CC map and
 SysEx message, is in the [cheat sheet](docs/cheat-sheet.md). For a step-by-step
 guide with worked SysEx examples, read the [supplemental manual](docs/manual.md)
 (also as a PDF, with the cheat sheet, on the
-[2.0.0 release page](https://github.com/Bubasis/zoom-livetrak-l6/releases/tag/v2.0.0)).
+[2.0.1 release page](https://github.com/Bubasis/zoom-livetrak-l6/releases/tag/v2.0.1)).
 
 ## Before you install
 
@@ -123,7 +123,7 @@ Quick start; the [cheat sheet](docs/cheat-sheet.md) has the details.
 
 **Reset** (hold pad 1, press pad 4 twice) returns levels, sends, EQ, pan,
 effects and MIDI settings to defaults and restores the default controller
-map (channel 16, CC 20–73). It keeps your sound-pad samples and saved scenes.
+map (channel 16, see the controller table in the cheat sheet). It keeps your sound-pad samples and saved scenes.
 
 Allow about 15 seconds after changing saved settings before powering off.
 
@@ -159,7 +159,7 @@ this recovery with a deliberately broken firmware; see its
 ## Building and developing
 
 - **[Build from source](docs/setup.md).** macOS or Linux, Python 3.12 or
-  newer; the build produces `release/2.0.0/L6.BIN` and checks that it matches
+  newer; the build produces `release/2.0.1/L6.BIN` and checks that it matches
   the published image exactly.
 - Source: `src/capture/master/` (the added firmware code, C and Thumb
   assembly), `tools/firmware/` (patch planning, packing and image assembly),

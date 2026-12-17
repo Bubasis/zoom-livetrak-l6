@@ -63,9 +63,11 @@ class Probe(Rig):
  def native(self):return self.raw(CONFIG,0x3000)
 results=[]
 def passed(name,**kw):results.append(dict(name=name,passed=True,**kw))
+
+DEFAULT_CC=bytes([*range(20,32),*range(33,38),*range(39,64),*range(85,91),*range(107,113)])
 p=Probe();s=Probe(False)
 assert p.raw(N['cp_mode'],9)==bytes(9) and p.raw(N['cp_value'],54)==bytes(54)
-assert p.raw(N['cp_cc'],54)==bytes(range(20,74))
+assert p.raw(N['cp_cc'],54)==DEFAULT_CC
 # Seed all native mixer families through the actual original MIDI dispatch.
 for pg in range(9):
  for knob in range(6):p.run(0x8003e8e0,[pg*6+knob,20+pg*7+knob])
@@ -78,22 +80,22 @@ for pg in range(9):
  for knob in range(6):p.turn(knob,knob+1)
  assert p.native()==before and len(p.applies)==applies
  assert p.raw(N['cp_value']+6*pg,6)==bytes(range(1,7))
- assert [x for x in p.sent if x[1]==1]==[(bytes([191,20+pg*6+k,k+1]),1) for k in range(6)]
+ assert [x for x in p.sent if x[1]==1]==[(bytes([191,DEFAULT_CC[pg*6+k],k+1]),1) for k in range(6)]
  p.query(1,pg,[0]);assert p.raw(LED+2*(12+pg),2)==bytes([16,0]);assert p.rings()==s.rings()
 passed('all9page rings/toggles and54physical controller outputs leave mixer untouched')
 # Incoming feedback while page inactive; no visible ring or native changes.
 for pg in range(9):
  p.uc.mem_write(CONFIG+0x2310,bytes([pg]));p.query(1,pg,[0]);ring=p.rings();before=p.native();p.sent.clear()
- for knob in range(6):p.midi(15,20+pg*6+knob,11+knob*20)
+ for knob in range(6):p.midi(15,DEFAULT_CC[pg*6+knob],11+knob*20)
  assert p.rings()==ring and p.native()==before and not p.sent
  p.query(1,pg,[1]);assert p.raw(N['cp_value']+6*pg,6)==bytes([11,31,51,71,91,111])
  p.query(1,pg,[0])
 passed('all54inactive controller values accept feedback without echo or native changes')
 # All requested information is readable in page and aggregate forms.
-b=p.query(0,127);assert b[10:19]==bytes(9) and b[19:73]==bytes([15]*54) and b[73:127]==bytes(range(20,74)) and b[127:181]==bytes([11,31,51,71,91,111]*9)
+b=p.query(0,127);assert b[10:19]==bytes(9) and b[19:73]==bytes([15]*54) and b[73:127]==DEFAULT_CC and b[127:181]==bytes([11,31,51,71,91,111]*9)
 v=p.query(3,127);assert v[10:64]==bytes([11,31,51,71,91,111]*9)
 for pg in range(9):
- b=p.query(0,pg);assert b[9]==pg and b[10]==0 and b[11:17]==bytes([15]*6) and b[17:23]==bytes(range(20+6*pg,26+6*pg)) and b[23:29]==v[10+6*pg:16+6*pg]
+ b=p.query(0,pg);assert b[9]==pg and b[10]==0 and b[11:17]==bytes([15]*6) and b[17:23]==DEFAULT_CC[6*pg:6*pg+6] and b[23:29]==v[10+6*pg:16+6*pg]
 passed('perpage andaggregate SysEx report9modes54assignments54values')
 # Persistent remap must invoke stock save once, same assignment is no-op.
 pre=p.native();assert p.query(2,8,[5,14,99])[8]==0;assert len(p.saves)==1

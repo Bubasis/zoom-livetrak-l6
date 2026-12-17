@@ -4,6 +4,8 @@ No device access. RTOS/flash and unrelated FX are fixtures; native scene copy,
 MIDI parser, sanitizer hook, LED writers and AUX recompute execute.
 """
 from pad_settings_fixture import *
+DEFAULT_CC=bytes([*range(20,32),*range(33,38),*range(39,64),*range(85,91),*range(107,113)])
+
 RECORD=CFG+0x415;PERSIST=0x803309a0;SIZE=200
 class SceneProbe(Probe):
  def __init__(self):
@@ -31,7 +33,7 @@ class SceneProbe(Probe):
   for ch,lane in enumerate([0,1,2,4,6,8]):self.uc.mem_write(CFG+0xd2+lane,bytes([20+i*10+ch]))
   self.uc.mem_write(CFG+0x328,bytes([i+1]));self.uc.mem_write(CFG+0x31e,bytes([i%2]));self.uc.mem_write(CFG+0x31f,bytes([(i+1)%2]))
   cc=bytes(k if k!=32 else 0 for k in range(1,67));self.uc.mem_write(CFG+0x32d,cc)
-  self.uc.mem_write(N['cp_channel'],bytes([8+i])*54);self.uc.mem_write(N['cp_cc'],bytes(range(20,74)))
+  self.uc.mem_write(N['cp_channel'],bytes([8+i])*54);self.uc.mem_write(N['cp_cc'],DEFAULT_CC)
   mask=[1,18,260][i];self.uc.mem_write(N['cp_mode'],bytes((mask>>k)&1 for k in range(9)));self.put(N['pc_saved'],[3,34,264][i])
   self.run(N['sa_set'],[i%2])
  def extras(self):return (self.raw(CFG+0x328,1),self.raw(CFG+0x31e,2),self.raw(CFG+0x32d,66),self.raw(N['cp_channel'],54),self.raw(N['cp_cc'],54),self.modes(),self.flag('pc_saved'),self.run(N['sa_mode']))
@@ -131,5 +133,44 @@ for stereo in [0,1]:
   for controller in [0,1]:
    p.uc.mem_write(N['cp_mode']+page,bytes([controller]));p.run(0x80007668,[page,1]);assert p.led(12+page)==(2 if stereo else 16,controller)
 passed('all6 pre/post displays use opposite physical ring endpoints; AUX1/AUX2 brightness and blink encode stereo and controller independently')
+# Exercise the stock persistent copy and sanitizer on each fresh boot.
+def reboot(source):
+ source.run(0x8002c198,[CFG+0x308])
+ probe=SceneProbe()
+ probe.uc.mem_write(PERSIST,source.raw(PERSIST,0x17c4))
+ probe.run(0x8002baa0,[PERSIST]);probe.run(0x8002bf48,[CFG+0x308])
+ probe.run(N['cp_init']);probe.saves.clear()
+ probe.main([3,0,0,0,0])
+ return probe
+
+live=CFG+0x391
+old=bytes(range(20,74))
+custom_cc=old[:-1]+bytes([99])
+for customised in (False,True):
+ p=SceneProbe()
+ for i in range(3):
+  p.profile(i)
+  p.uc.mem_write(N['cp_channel'],bytes([15])*54)
+  p.uc.mem_write(N['cp_cc'],custom_cc if i==1 else old)
+  p.hold_scene(i)
+ scene=p.raw(RECORD+SIZE,SIZE)
+ if customised:p.uc.mem_write(N['cp_channel']+53,bytes([14]))
+ p.run(N['cp_store_assignments'])
+ original=p.raw(live,120)
+ q=reboot(p)
+ assert q.saves==[1]
+ assert q.run(N['cp_record_valid'],[live])==1
+ assert q.raw(live+62,54)==q.raw(N['cp_cc'],54)==(old if customised else DEFAULT_CC)
+ assert q.raw(live+8,54)==q.raw(N['cp_channel'],54)==original[8:62]
+ if customised:assert q.raw(live,120)==original
+ for i in range(3):
+  addr=RECORD+SIZE*i
+  assert q.run(N['sc_record_valid'],[addr,i])==1
+  assert q.raw(addr+136,54)==(custom_cc if i==1 else DEFAULT_CC)
+ assert q.raw(RECORD+SIZE,SIZE)==scene
+ r=reboot(q)
+ assert not r.saves and r.raw(live,120)==q.raw(live,120)
+ assert r.raw(RECORD,3*SIZE)==q.raw(RECORD,3*SIZE)
+passed('old live and scene defaults migrate with one save, single-pair edits survive and reboot is idle')
 report=dict(passed=True,groups=len(results),results=results,firmware_sha256=hashlib.sha256((ROOT/'build/controller-pages/L6.BIN').read_bytes()).hexdigest(),hardware_accessed=False,limits=['ARM emulation; flash writes/actual powercycle and physical panel timing pending','High-level audio reapply replaced by native bulk coefficient recompute, not full audio callback','Controller values excluded by design; native Sound Pad settings and operating mode preserved'])
 (ROOT/'build/controller-pages/scene-tests.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

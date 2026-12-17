@@ -119,18 +119,38 @@ KEEP void cp_reserved_clear(uint8_t *p,uint32_t value,uint32_t size) {
         if(!(a && i<STORE_SIZE) && !(b && i>=STORE_SIZE && i<STORE_SIZE+12) && !extra)p[i]=(uint8_t)value;
     }
 }
+static const uint8_t default_cc[54]={
+    20,21,22,23,24,25, 26,27,28,29,30,31, 33,34,35,36,37,39,
+    40,41,42,43,44,45, 46,47,48,49,50,51, 52,53,54,55,56,57,
+    58,59,60,61,62,63, 85,86,87,88,89,90, 107,108,109,110,111,112
+};
+static uint32_t migrate(volatile uint8_t *p,uint32_t offset,uint32_t size) {
+    volatile uint8_t *pairs=p+offset;
+    for(uint32_t i=0;i<54;i++)if(pairs[i]!=15 || pairs[54+i]!=20+i)return 0;
+    for(uint32_t i=0;i<54;i++)pairs[54+i]=default_cc[i];
+    put32(p+size,cp_crc(p,size));
+    return 1;
+}
 KEEP void cp_init(void) {
     loaded=0;holding=fired=up=0;knob_init();pc_init();
     for(uint32_t i=0;i<9;i++)cp_mode[i]=0;
-    /* Default bank uses CC20–73 on MIDI16, unique across every page. */
-    for(uint32_t i=0;i<54;i++){cp_cc[i]=(uint8_t)(20+i);cp_channel[i]=15;cp_value[i]=0;}
+    for(uint32_t i=0;i<54;i++){cp_cc[i]=default_cc[i];cp_channel[i]=15;cp_value[i]=0;}
 }
 static void load(void) {
     if(loaded || !available())return;
     /* First Main receive occurs after stock configuration load/validation. */
-    if(cp_record_valid(STORE))for(uint32_t i=0;i<54;i++){cp_channel[i]=STORE[8+i];cp_cc[i]=STORE[62+i];}
+    uint32_t changed=0;
+    for(uint32_t slot=0;slot<3;slot++){
+        volatile uint8_t *p=STORE+132+200*slot;
+        if(sc_record_valid(p,slot))changed|=migrate(p,82,196);
+    }
+    if(cp_record_valid(STORE)){
+        changed|=migrate(STORE,8,116);
+        for(uint32_t i=0;i<54;i++){cp_channel[i]=STORE[8+i];cp_cc[i]=STORE[62+i];}
+    }
     if(knob_valid(STORE+KNOB_OFFSET)){sensitivity=STORE[KNOB_OFFSET+5];ramp=STORE[KNOB_OFFSET+6];}
     loaded=1;
+    if(changed)SAVE();
 }
 KEEP void cp_store_assignments(void) {
     /* Publish a complete record before asking the original settings task to
@@ -143,7 +163,7 @@ static void persist(void){cp_store_assignments();SAVE();}
 KEEP void cp_defaults(void) {
     holding=fired=up=0;loaded=1;knob_init();knob_store();
     for(uint32_t i=0;i<9;i++)cp_mode[i]=0;
-    for(uint32_t i=0;i<54;i++){cp_channel[i]=15;cp_cc[i]=(uint8_t)(20+i);cp_value[i]=0;}
+    for(uint32_t i=0;i<54;i++){cp_channel[i]=15;cp_cc[i]=default_cc[i];cp_value[i]=0;}
     persist();
 }
 KEEP void cp_select(uint32_t sel,uint32_t on) {

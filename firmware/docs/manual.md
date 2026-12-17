@@ -1,8 +1,8 @@
 # ZOOM LiveTrak L6 Custom Firmware
 
-**Supplemental Manual · Custom firmware 2.0.0 · Based on ZOOM firmware 1.20**
+**Supplemental Manual · Custom firmware 2.0.1 · Based on ZOOM firmware 1.20**
 
-Josh Francis · 14 December 2026
+Josh Francis · 17 December 2026
 
 This manual explains the custom firmware additions for the **original LiveTrak L6**. It supplements the [official ZOOM L6 manual](https://zoomcorp.com/manuals/l6-en/); it is not a guide to normal mixer operation. This is an independent project, not affiliated with or endorsed by ZOOM.
 
@@ -26,7 +26,7 @@ Useful shortcuts: [AUX Master Volume](#aux-master-volume) · [Sensitivity and Ra
 
 ### Supported hardware
 
-This firmware is for the **original ZOOM LiveTrak L6**, using ZOOM firmware **1.20 as its base**. The custom release described here is **2.0.0**. Custom firmware 1.0.0 used the older ZOOM 1.10 base.
+This firmware is for the **original ZOOM LiveTrak L6**, using ZOOM firmware **1.20 as its base**. The custom release described here is **2.0.1**. Custom firmware 1.0.0 used the older ZOOM 1.10 base.
 
 **It is not for the L6max.** Download the firmware for the original L6, not the similarly named L6max.
 
@@ -406,13 +406,13 @@ The default assignments use **MIDI channel 16**:
 | --- | --- |
 | HIGH | CC20–25 |
 | FREQ | CC26–31 |
-| MID | CC32–37 |
-| LOW | CC38–43 |
-| AUX1 | CC44–49 |
-| AUX2 | CC50–55 |
-| EFX | CC56–61 |
-| PAN | CC62–67 |
-| LEVEL | CC68–73 |
+| MID | CC33–37, 39 |
+| LOW | CC40–45 |
+| AUX1 | CC46–51 |
+| AUX2 | CC52–57 |
+| EFX | CC58–63 |
+| PAN | CC85–90 |
+| LEVEL | CC107–112 |
 
 Each channel/CC combination must be unique among the controller controls. Assignments must also avoid the L6's native mixer-control assignments on the same MIDI channel.
 
@@ -994,7 +994,7 @@ See [Read Controller Assignments and Values](#read-controller-assignments-and-va
 
 This example assigns **HIGH encoder 1 to MIDI channel 16, CC74**, then switches HIGH into controller operation.
 
-First check that channel 16/CC74 is not already assigned to another controller or native mixer control. It is outside the default controller CC20–73 range, but your assignments may have changed.
+First check that channel 16/CC74 is not already assigned to another controller or native mixer control. It is unused by the default controller map, but your assignments may have changed.
 
 **1. Set the assignment:**
 

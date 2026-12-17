@@ -20,8 +20,8 @@ from build_deployment_probe import ROOT,SOURCE,digest
 from build_stereo_only import build,plan,main as build_and_report
 import recipe as recipes
 
-VERSION='2.0.0'
-PINNED='88b9e14c8c5f854d81e72e2c47daad0738000c05f46f9c65cc1b6de4bfe45857'
+VERSION='2.0.1'
+PINNED='cee67a6b571716ff4c69d8229b5fc01c8b47ff695aa6af0f3aca0221845a542f'
 
 def main():
     a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -35,7 +35,7 @@ def main():
     receipt=built/'scene-verification-summary.json'
     checks=json.loads(receipt.read_text()) if receipt.exists() else {}
     if not checks.get('passed') or checks.get('firmware_sha256')!=PINNED:
-        raise SystemExit('Run verify_scenes_all.py successfully for this image before releasing 2.0.0')
+        raise SystemExit('Run verify_scenes_all.py successfully for this image before releasing 2.0.1')
     t=plan()
     out=(ROOT/args.out)/VERSION;out.mkdir(parents=True,exist_ok=True)
     path=out/'L6.BIN'

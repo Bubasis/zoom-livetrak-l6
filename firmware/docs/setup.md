@@ -33,7 +33,7 @@ shasum -a 256 Reference/L6_v1.20_E/L6.BIN
 ```
 
 ```text
-64f1f36b8383176b5d841911fbf3c16205139a313ee88be906f313b1a98a33fb
+0517813eca54f29f6bb70d2010d9b34642c16613bea3e7c8c9e6d73bf1c5ba60
 ```
 
 The tools refuse any other file. `Reference/` is ignored by git: Zoom's
@@ -54,13 +54,13 @@ Build the release:
 PYTHONPATH=tools/firmware:tools/device python tools/firmware/build_release.py
 ```
 
-This writes `release/2.0.0/`: `L6.BIN`, `SHA256SUMS`, `manifest.json` and
+This writes `release/2.0.1/`: `L6.BIN`, `SHA256SUMS`, `manifest.json` and
 `recipe.json` (the same release for the browser patcher, also copied to
 `patcher/recipes/`). The image is reproducible: the build stops if it differs
 from the published hash:
 
 ```text
-ef6368ba1c396351d0c9c2c80abd6b3b30e1c96131a8949df31983b05ac17d94  L6.BIN
+cee67a6b571716ff4c69d8229b5fc01c8b47ff695aa6af0f3aca0221845a542f  L6.BIN
 ```
 
 An independent review of the image (it is reconstructed from the compiled

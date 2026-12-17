@@ -1,6 +1,6 @@
 # Zoom LiveTrak L6 — Custom Firmware Cheat Sheet
 
-**Firmware 2.0.0** (built on Zoom's v1.20)
+**Firmware 2.0.1** (built on Zoom's v1.20)
 
 For the original Zoom LiveTrak L6 (not the L6max) running this custom firmware.
 
@@ -114,7 +114,7 @@ Re-save older scenes to include the extra settings. Until then, they recall thei
 
 ## Reset and reboot
 
-**Reset:** hold Pad 1, press Pad 4 twice. Returns channel levels/sends to zero, EQ/pan to center, AUX points to Post, effects to the captured baseline, and MIDI/system settings to that baseline. Stereo AUX and AUX Mute turn off; controller pages return to mixer, with no remembered set and values zero. Controller assignments return to **channel 16 / CC20–73**. Controller sensitivity returns to **1×** and ramp to **Off**.
+**Reset:** hold Pad 1, press Pad 4 twice. Returns channel levels/sends to zero, EQ/pan to center, AUX points to Post, effects to the captured baseline, and MIDI/system settings to that baseline. Stereo AUX and AUX Mute turn off; controller pages return to mixer, with no remembered set and values zero. Controller assignments return to **the channel 16 defaults listed below**. Controller sensitivity returns to **1×** and ramp to **Off**.
 
 Reset preserves native Sound Pad settings, note/file assignments, samples and saved scenes.
 
@@ -149,17 +149,19 @@ MONO×2 CH3: CC109; MONO×2 CH4: CC110; USB CH5: CC113; USB CH6: CC114; Effect T
 
 ### Controller pages - MIDI channel 16
 
+**2.0.1** skips bank select, data entry, pedal and sound controller CCs that hosts may intercept. MID encoder 1 now sends CC33. On startup, the L6 updates the live map and each saved scene independently. Only maps matching all 54 old defaults change. Customised maps stay intact.
+
 | Page | Encoder 1 | Encoder 2 | Encoder 3 | Encoder 4 | Encoder 5 | Encoder 6 |
 |---|---|---|---|---|---|---|
 | HIGH | 20 | 21 | 22 | 23 | 24 | 25 |
 | FREQ | 26 | 27 | 28 | 29 | 30 | 31 |
-| MID | 32 | 33 | 34 | 35 | 36 | 37 |
-| LOW | 38 | 39 | 40 | 41 | 42 | 43 |
-| AUX1 | 44 | 45 | 46 | 47 | 48 | 49 |
-| AUX2 | 50 | 51 | 52 | 53 | 54 | 55 |
-| EFX | 56 | 57 | 58 | 59 | 60 | 61 |
-| PAN | 62 | 63 | 64 | 65 | 66 | 67 |
-| LEVEL | 68 | 69 | 70 | 71 | 72 | 73 |
+| MID | 33 | 34 | 35 | 36 | 37 | 39 |
+| LOW | 40 | 41 | 42 | 43 | 44 | 45 |
+| AUX1 | 46 | 47 | 48 | 49 | 50 | 51 |
+| AUX2 | 52 | 53 | 54 | 55 | 56 | 57 |
+| EFX | 58 | 59 | 60 | 61 | 62 | 63 |
+| PAN | 85 | 86 | 87 | 88 | 89 | 90 |
+| LEVEL | 107 | 108 | 109 | 110 | 111 | 112 |
 
 Mixer Control via MIDI: enabled. MIDI Out: Out. Native Sound Pad MIDI note assignments are preserved.
 
